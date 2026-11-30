@@ -747,6 +747,38 @@ async function tratarRdv(req, res, ctx) {
       return;
     }
 
+    // CI feita direto pelo gestor: nasce "pendente", sem validação de obrigatórios (ele preenche tudo na tela de aprovação).
+    if (acao === "criar_ci") {
+      const novo = normalizarCi({ consultor: String(b.consultor || "").slice(0, 120), centroCusto: "PECUÁRIA" }, true, nomeUsuario);
+      novo.criadaPeloGestor = true;
+      const { data, error } = await supabase.from("solicitacoes_despesa")
+        .insert({ tipo: "CI", dados: novo, periodo_ini: null, periodo_fim: null, valor_promotor: 0, status: "pendente", motivo_recusa: null, promotor_login: loginUsuario, promotor_nome: nomeUsuario, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }).select().single();
+      if (error) throw error;
+      res.status(201).json(detalheLinha(data));
+      return;
+    }
+
+    // Gestor acrescenta foto(s) a uma categoria da CI (comprovante, nota, lista de presença, evento).
+    if (acao === "adicionar_foto") {
+      const cat = ANEXOS_CI.find(a => a.chave === b.categoria);
+      if (!cat) { res.status(400).json({ erro: "Categoria de foto inválida." }); return; }
+      const novas = urlsDoStorage(b.urls, 4);
+      if (!novas.length) { res.status(400).json({ erro: "Foto inválida." }); return; }
+      const { data: sol, error: eA } = await supabase.from("solicitacoes_despesa").select("*").eq("id", Number(b.id)).maybeSingle();
+      if (eA) throw eA;
+      if (!sol || sol.tipo !== "CI") { res.status(404).json({ erro: "CI não encontrada." }); return; }
+      if (!["pendente", "erro_kanban"].includes(sol.status)) { res.status(409).json({ erro: "Só dá para adicionar fotos antes da aprovação." }); return; }
+      const dd = JSON.parse(JSON.stringify(sol.dados || {}));
+      dd.anexos = dd.anexos || {};
+      const atuais = Array.isArray(dd.anexos[cat.chave]) ? dd.anexos[cat.chave] : [];
+      dd.anexos[cat.chave] = [...atuais, ...novas.filter(u => !atuais.includes(u))].slice(0, 8);
+      dd.ajustesGestor = [...(Array.isArray(dd.ajustesGestor) ? dd.ajustesGestor : []), { por: nomeUsuario, em: new Date().toISOString(), mudancas: ["Adicionou foto: " + cat.rotulo.toLowerCase()] }].slice(-20);
+      const { data, error } = await supabase.from("solicitacoes_despesa").update({ dados: dd, atualizado_em: new Date().toISOString() }).eq("id", sol.id).select().single();
+      if (error) throw error;
+      res.status(200).json(detalheLinha(data));
+      return;
+    }
+
     // Gestor edita QUALQUER campo da CI antes de aprovar (as fotos não mudam aqui: ver "remover_foto").
     if (acao === "editar_ci") {
       const { data: sol, error: eE } = await supabase.from("solicitacoes_despesa").select("*").eq("id", Number(b.id)).maybeSingle();
