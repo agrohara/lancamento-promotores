@@ -255,6 +255,9 @@
   .dsp-anx{margin:0 0 10px;}
   .dsp-anx-tit{font-size:13px;margin-bottom:4px;}
   .dsp-anx-tit small{color:var(--suave);margin-left:6px;}
+  .dsp-add-foto{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--marca);border:1.5px dashed var(--marca);border-radius:8px;padding:2px 9px;cursor:pointer;}
+  .dsp-add-foto:hover{background:var(--acao-fundo);}
+  #btnNovaCi{margin-left:10px;min-height:38px;border:none;border-radius:10px;background:var(--marca);color:#fff;font-weight:700;padding:0 14px;cursor:pointer;}
   .dsp-form select{width:100%;padding:9px 10px;border:1.5px solid var(--borda-forte);border-radius:10px;font-size:14px;font-family:inherit;min-height:42px;background:#fff;}
   .dsp-fotos span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:2px 4px;}
   .dsp-kv{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:13px;margin-bottom:12px;}
@@ -383,6 +386,29 @@
   @media (max-width:980px){#metasPainel{padding:14px 12px 30px;}.g-kpi-metas{grid-template-columns:1fr 1fr;}}
   @media print{#metasPainel{display:none !important;}}
   .g-kpi-metas .kpi.principal .val{font-size:28px;}
+  .mt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;margin-bottom:18px;}
+  .mt-card{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cm,#c9d1d6);border-radius:14px;padding:14px 16px 12px;display:grid;grid-template-columns:1fr 150px;gap:6px 10px;align-items:center;box-shadow:0 1px 2px rgba(20,40,30,.04);}
+  .mt-c-nome{font-size:15px;font-weight:800;color:var(--texto,#1b2a22);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .mt-c-val{margin-top:6px;font-size:22px;font-weight:800;line-height:1.1;color:var(--cm,#1b2a22);}
+  .mt-c-val small{display:block;font-size:12px;font-weight:600;color:var(--suave);margin-top:3px;}
+  .mt-c-info{margin-top:8px;font-size:12px;line-height:1.45;color:var(--suave);}
+  .mt-c-info b{color:#1b2a22;}
+  .mt-c-dir{text-align:center;}
+  .mt-gauge{width:100%;height:auto;display:block;}
+  .mt-g-pct{font-size:16px;font-weight:800;fill:#1b2a22;}
+  .mt-g-sub{font-size:7.5px;fill:#6b7a72;font-weight:600;}
+  .mt-c-rot{font-size:11px;color:var(--suave);font-weight:700;margin-top:-2px;}
+  .mt-c-cestas{grid-column:1 / -1;border-top:1px dashed var(--borda);margin-top:6px;padding-top:8px;display:grid;gap:6px;}
+  .mt-ces{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(70px,1fr) 52px;gap:8px;align-items:center;font-size:12px;}
+  .mt-ces span.n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mt-ces .tr{position:relative;height:8px;border-radius:99px;background:#edf1f5;overflow:visible;}
+  .mt-ces .tr i{display:block;height:100%;border-radius:99px;}
+  .mt-ces .tr u{position:absolute;top:-3px;width:2px;height:14px;background:#1b2a22;border-radius:2px;}
+  .mt-ces b{text-align:right;}
+  .mt-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--suave);margin:0 2px 12px;align-items:center;}
+  .mt-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+  .mt-leg u{display:inline-block;width:2px;height:12px;background:#1b2a22;margin-right:5px;vertical-align:middle;}
+  @media (max-width:520px){.mt-cards{grid-template-columns:1fr;}.mt-card{grid-template-columns:1fr 120px;}}
 
   .mm-tab td small,.mm-tab th small{display:block;color:var(--suave);font-size:11.5px;font-weight:600;margin-top:1px;}
   .mm-tab{background:#fff;border:1px solid var(--borda);border-radius:14px;overflow:hidden;}
@@ -700,13 +726,23 @@
       <div class="grupo"><label for="mtAno">Ano</label><select id="mtAno"></select></div>
       <div class="grupo" id="mtGrupoPeriodo"><label for="mtPeriodo">Período</label><select id="mtPeriodo"></select></div>
       <div class="grupo grupo-rep-meta"><label for="mtRep">Representante</label><select id="mtRep"><option value="">Todos</option></select></div>
+      <div class="grupo"><label for="mtOrdem">Ordenar por</label><select id="mtOrdem"><option value="atencao">Precisa de atenção primeiro</option><option value="maior">Maior atingimento</option><option value="nome">Nome</option></select></div>
+      <div class="grupo"><label>Visualização</label>
+        <div class="seg" id="mtVista"><button data-v="cards" class="ativo" type="button">Cards</button><button data-v="tabela" type="button">Tabela</button></div>
+      </div>
     </div>
     <p class="legenda-secao" id="mtResumo"></p>
     <div class="grid g-kpi-metas" id="mtKpis"></div>
+    <div id="mtCardsBox">
+      <div class="mt-leg"><span><i style="background:#2f8f4e"></i>Meta batida</span><span><i style="background:#c99a1f"></i>No ritmo</span><span><i style="background:#c0392b"></i>Atrasada</span><span><u></u>Marca preta = onde deveria estar hoje (ritmo linear)</span></div>
+      <div id="mtCards" class="mt-cards"></div>
+    </div>
+    <div id="mtTabelas" class="oculto">
     <div class="secao"><span class="n">1</span><h2>Meta geral (R$ em pedidos)</h2></div>
     <div class="card"><div id="mtGeral" class="tabela-wrap"></div></div>
     <div class="secao"><span class="n">2</span><h2>Metas por cesta de produtos</h2></div>
     <div class="card"><div id="mtCestas" class="tabela-wrap"></div></div>
+    </div>
     <p class="legenda-secao">As metas são cadastradas no app, em Início › Metas (Gerente/Desenvolvedor). Realizado = valor dos pedidos lançados no período; "esperado" = ritmo linear até hoje.</p>
   </main>
 
@@ -752,6 +788,7 @@
       <button data-f="recusadas" type="button">Recusadas</button>
       <button data-f="todas" type="button">Todas</button>
     </div>
+    <button id="btnNovaCi" type="button" title="Cria uma CI em branco para você preencher e enviar ao Kanban">+ Nova CI (feita pelo gestor)</button>
     <div class="dsp-layout">
       <div class="card dsp-lista-card"><h3>Solicitações</h3>
         <div class="dsp-fl" id="dspFiltrosLista">
@@ -1281,6 +1318,48 @@ function desenharListaDesp() {
 }
 document.getElementById("dspLista").addEventListener("click", e => { const it = e.target.closest(".dsp-item"); if (it) abrirDetalheDesp(Number(it.dataset.id)); });
 
+// Reduz a foto (lado maior 1600 px, JPEG) antes de enviar.
+function reduzirFoto(file) {
+  return new Promise((ok, err) => {
+    const rd = new FileReader();
+    rd.onerror = () => err(new Error("Não consegui ler a foto."));
+    rd.onload = () => { const im = new Image(); im.onerror = () => err(new Error("Arquivo não é uma imagem válida.")); im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL("image/jpeg", 0.82).split(",")[1]); }; im.src = rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+document.addEventListener("change", async e => {
+  const inp = e.target && e.target.dataset && e.target.dataset.addfoto ? e.target : null; if (!inp) return;
+  const l = window._dspAtual; if (!l || !podeEditarDesp(l) || !inp.files.length || dspOcupado) return;
+  dspOcupado = true; const cat = inp.dataset.addfoto; const arqs = [...inp.files].slice(0, 4);
+  $("dspMsg").innerHTML = '<div class="dsp-info">Enviando foto...</div>';
+  try {
+    const urls = [];
+    for (const f of arqs) {
+      const base64 = await reduzirFoto(f);
+      const r = await fetch("/api/upload-foto", { method: "POST", headers: { ...cabecalhosApi(), "Content-Type": "application/json" }, body: JSON.stringify({ nomeArquivo: "foto.jpg", base64, pasta: "pedidos" }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.erro || "Não foi possível enviar a foto.");
+      urls.push(d.url);
+    }
+    const r2 = await apiRdv("POST", "", { acao: "adicionar_foto", id: l.id, categoria: cat, urls });
+    await carregarDespesas(true); desenharDetalheDesp(r2);
+    $("dspMsg").innerHTML = '<div class="dsp-info">Foto adicionada.</div>';
+  } catch (x) { $("dspMsg").innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; }
+  finally { dspOcupado = false; inp.value = ""; }
+});
+document.getElementById("btnNovaCi").addEventListener("click", async () => {
+  if (dspOcupado) return; dspOcupado = true;
+  try {
+    const r = await apiRdv("POST", "", { acao: "criar_ci" });
+    await carregarDespesas(true);
+    dspSel = r.id; await abrirDetalheDesp(r.id);
+    $("dspMsg").innerHTML = '<div class="dsp-info">CI criada. Preencha os campos, adicione as fotos e clique em "Salvar alterações da CI". Depois escolha a classificação e envie ao Kanban.</div>';
+  } catch (x) { $("dspMsg").innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; }
+  finally { dspOcupado = false; }
+});
+
 async function abrirDetalheDesp(id) {
   dspSel = id; desenharListaDesp();
   $("dspDetalhe").innerHTML = '<div class="vazio">Carregando...</div>';
@@ -1387,7 +1466,8 @@ function desenharDetalheDesp(l) {
     const totalAnx = CATS.reduce((n, c) => n + (anx[c[0]] || []).length, 0) + (d.fotos || []).length;
     const blocoAnx = `<div class="dsp-sec">Anexos (${totalAnx})</div>` + CATS.map(c => {
       const arr = anx[c[0]] || [];
-      return `<div class="dsp-anx"><div class="dsp-anx-tit"><b>${c[1]}</b> <small>${arr.length ? arr.length + (arr.length > 1 ? " fotos" : " foto") : "nenhuma foto"}</small></div>${arr.length ? gradeFotos(arr.map((u, k) => ({ url: u, rot: c[1] + " " + (arr.length > 1 ? k + 1 : "") })), editavel) : ""}</div>`;
+      const add = editavel ? `<label class="dsp-add-foto"><input type="file" accept="image/*" multiple hidden data-addfoto="${c[0]}">+ Adicionar foto</label>` : "";
+      return `<div class="dsp-anx"><div class="dsp-anx-tit"><b>${c[1]}</b> <small>${arr.length ? arr.length + (arr.length > 1 ? " fotos" : " foto") : "nenhuma foto"}</small> ${add}</div>${arr.length ? gradeFotos(arr.map((u, k) => ({ url: u, rot: c[1] + " " + (arr.length > 1 ? k + 1 : "") })), editavel) : ""}</div>`;
     }).join("") + ((d.fotos || []).length ? `<div class="dsp-anx"><div class="dsp-anx-tit"><b>Sem categoria</b> <small>enviadas antes da separação por tipo</small></div>${gradeFotos(d.fotos.map((u, k) => ({ url: u, rot: "Anexo " + (k + 1) })), editavel)}</div>` : "");
     const ajustes = (d.ajustesGestor || []).length ? `<div class="dsp-sec">Ajustes feitos pelo gestor</div><ul class="dsp-aj">${d.ajustesGestor.map(a => `<li><b>${esc(a.por)}</b> em ${esc(String(a.em).slice(0, 16).replace("T", " "))}: ${a.mudancas.map(esc).join("; ")}</li>`).join("")}</ul>` : "";
     const centros = ["PECUÁRIA", "PET", "PPD", "ENDOECTO"]; const cAtual = String(d.centroCusto || "PECUÁRIA").toUpperCase(); if (!centros.includes(cAtual)) centros.push(cAtual);
@@ -1658,7 +1738,7 @@ document.getElementById("dspDetalhe").addEventListener("click", async e => {
 const URL_METAS = "/api/agenda?recurso=metas";
 const NOMES_MES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const SIT = { batida: ["ok", "Meta batida"], no_ritmo: ["ok", "No ritmo"], atrasada: ["mal", "Atrasada"], nao_batida: ["mal", "Não batida"], futura: ["neutro", "Não começou"] };
-const mt = { tipo: "mensal", ano: 0, periodo: 0, rep: "", ini: false, req: 0 };
+const mt = { tipo: "mensal", ano: 0, periodo: 0, rep: "", ini: false, req: 0, vista: "cards", ordem: "atencao", dados: null };
 const hojeBRMt = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
 function periodoAtualMt(t) { const m = +hojeBRMt().slice(5, 7); return t === "mensal" ? m : t === "trimestral" ? Math.ceil(m / 3) : t === "semestral" ? (m <= 6 ? 1 : 2) : 1; }
 function opcoesPeriodoMt(t) { return t === "mensal" ? NOMES_MES.map((n, i) => [i + 1, n]) : t === "trimestral" ? [1, 2, 3, 4].map(n => [n, n + "º trimestre"]) : t === "semestral" ? [1, 2].map(n => [n, n + "º semestre"]) : []; }
@@ -1685,7 +1765,7 @@ async function carregarMetas() {
   if (!mt.ini) iniciarMetas();
   const id = ++mt.req;
   $("metasErro").classList.add("oculto");
-  $("mtGeral").innerHTML = '<div class="vazio">Carregando...</div>'; $("mtCestas").innerHTML = "";
+  $("mtGeral").innerHTML = '<div class="vazio">Carregando...</div>'; $("mtCestas").innerHTML = ""; $("mtCards").innerHTML = '<div class="vazio" style="grid-column:1/-1">Carregando...</div>';
   try {
     const q = `&acao=periodo&tipo=${mt.tipo}&ano=${mt.ano}&periodo=${mt.periodo}` + (mt.rep && !modoVend ? "&representante=" + encodeURIComponent(mt.rep) : "");
     const r = await fetch(URL_METAS + q, { headers: cabMt() });
@@ -1696,7 +1776,7 @@ async function carregarMetas() {
   } catch (e) {
     if (id !== mt.req) return;
     $("metasErro").textContent = e.message; $("metasErro").classList.remove("oculto");
-    $("mtGeral").innerHTML = ""; $("mtKpis").innerHTML = "";
+    $("mtGeral").innerHTML = ""; $("mtKpis").innerHTML = ""; $("mtCards").innerHTML = "";
   }
 }
 function linhaMt(r, nomeCol) {
@@ -1707,7 +1787,43 @@ function totalMt(l) {
   const meta = l.reduce((a, r) => a + r.meta, 0), real = l.reduce((a, r) => a + r.realizado, 0);
   return `<tfoot><tr><td class="t">Total</td><td>${brl0(meta)}</td><td>${brl0(real)}</td><td>${pctMt(meta ? real / meta * 100 : 0)}</td><td>${brl0(Math.max(0, meta - real))}</td><td colspan="3"></td></tr></tfoot>`;
 }
+function gaugeMt(r) {
+  const p = Math.max(0, Math.min(100, Number(r.percentual) || 0)), cor = corMt(r), cx = 60, cy = 58;
+  const ex = (r.situacao === "futura" || !r.meta) ? null : Math.max(0, Math.min(100, r.esperado / r.meta * 100));
+  let tick = "";
+  if (ex !== null) { const a = Math.PI * (1 - ex / 100); tick = `<line x1="${(cx + 41 * Math.cos(a)).toFixed(1)}" y1="${(cy - 41 * Math.sin(a)).toFixed(1)}" x2="${(cx + 55 * Math.cos(a)).toFixed(1)}" y2="${(cy - 55 * Math.sin(a)).toFixed(1)}" stroke="#1b2a22" stroke-width="2.6" stroke-linecap="round"/>`; }
+  const arco = "M12 58 A48 48 0 0 1 108 58";
+  return `<svg viewBox="0 0 120 72" class="mt-gauge" role="img" aria-label="Atingimento ${pctMt(r.percentual)}"><path d="${arco}" pathLength="100" fill="none" stroke="#e8edf0" stroke-width="11" stroke-linecap="round"/>${p > 0.4 ? `<path d="${arco}" pathLength="100" fill="none" stroke="${cor}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${p} 100"/>` : ""}${tick}<text x="60" y="52" text-anchor="middle" class="mt-g-pct">${pctMt(r.percentual)}</text><text x="12" y="69" text-anchor="middle" class="mt-g-sub">0%</text><text x="108" y="69" text-anchor="middle" class="mt-g-sub">100%</text></svg>`;
+}
+function infoMt(r) {
+  if (r.situacao === "futura") return "Período ainda não começou.";
+  if (r.situacao === "batida") return r.realizado > r.meta ? `<b>Meta batida</b> · superou em ${brl0(r.realizado - r.meta)}` : "<b>Meta batida</b>";
+  if (r.diasRestantes > 0) { const dif = r.realizado - r.esperado; return dif >= 0 ? `<b>${brl0(dif)}</b> acima do esperado` : `<b>${brl0(-dif)}</b> abaixo do esperado`; }
+  return `Fechou com ${brl0(r.realizado)} · faltaram <b>${brl0(r.falta)}</b>`;
+}
+const RANK_SIT = { atrasada: 0, nao_batida: 0, no_ritmo: 1, futura: 2, batida: 3 };
+function desenharCardsMt(d) {
+  const por = new Map();
+  (d.metas || []).forEach(m => { if (!por.has(m.representante)) por.set(m.representante, { nome: m.representante, geral: null, cestas: [] }); const g = por.get(m.representante); if (m.escopo === "geral") g.geral = m; else g.cestas.push(m); });
+  let lista = [...por.values()].map(g => ({ ...g, pri: g.geral || g.cestas[0] }));
+  const rk = x => (RANK_SIT[x.pri.situacao] ?? 0);
+  if (mt.ordem === "nome") lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  else if (mt.ordem === "maior") lista.sort((a, b) => b.pri.percentual - a.pri.percentual);
+  else lista.sort((a, b) => rk(a) - rk(b) || a.pri.percentual - b.pri.percentual);
+  if (!lista.length) { $("mtCards").innerHTML = '<div class="vazio" style="grid-column:1/-1">' + (modoVend ? "Você ainda não tem meta neste período." : "Nenhuma meta cadastrada neste período.") + "</div>"; return; }
+  $("mtCards").innerHTML = lista.map(g => {
+    const r = g.pri, rot = g.geral ? "Meta geral" : "Cesta: " + r.cesta;
+    const ces = g.cestas.length ? `<div class="mt-c-cestas">${g.cestas.map(c => { const w = Math.max(0, Math.min(100, c.percentual)), ex = (c.situacao === "futura" || !c.meta) ? null : Math.max(0, Math.min(100, c.esperado / c.meta * 100)); return `<div class="mt-ces" title="${esc(c.cesta)} · ${brl0(c.realizado)} de ${brl0(c.meta)}"><span class="n">${esc(c.cesta)}</span><span class="tr"><i style="width:${w}%;background:${corMt(c)}"></i>${ex !== null ? `<u style="left:calc(${ex}% - 1px)"></u>` : ""}</span><b>${pctMt(c.percentual)}</b></div>`; }).join("")}</div>` : "";
+    return `<div class="mt-card" style="--cm:${corMt(r)}"><div><div class="mt-c-nome">${esc(g.nome)} ${tagSit(r)}</div><div class="mt-c-val">${brl0(r.realizado)}<small>de ${brl0(r.meta)} · ${rot}</small></div><div class="mt-c-info">${infoMt(r)}</div></div><div class="mt-c-dir">${gaugeMt(r)}</div>${ces}</div>`;
+  }).join("");
+}
+function aplicarVistaMt() {
+  $("mtCardsBox").classList.toggle("oculto", mt.vista !== "cards");
+  $("mtTabelas").classList.toggle("oculto", mt.vista !== "tabela");
+}
 function desenharMetas(d) {
+  mt.dados = d;
+  desenharCardsMt(d); aplicarVistaMt();
   if (!modoVend && $("mtRep").options.length <= 1) $("mtRep").innerHTML = '<option value="">Todos</option>' + (d.representantes || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
   $("mtRep").value = mt.rep;
   $("mtResumo").textContent = `${mt.tipo.charAt(0).toUpperCase() + mt.tipo.slice(1)} ${d.rotulo} · de ${dataBR(d.ini)} a ${dataBR(d.fim)}${d.vigente ? " · período em andamento" : ""}`;
@@ -1729,6 +1845,8 @@ $("mtTipo").addEventListener("click", e => {
   document.querySelectorAll("#mtTipo button").forEach(x => x.classList.toggle("ativo", x === b));
   montarPeriodoMt(); carregarMetas();
 });
+$("mtVista").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (!b) return; mt.vista = b.dataset.v; document.querySelectorAll("#mtVista button").forEach(x => x.classList.toggle("ativo", x === b)); aplicarVistaMt(); });
+$("mtOrdem").addEventListener("change", e => { mt.ordem = e.target.value; if (mt.dados) desenharCardsMt(mt.dados); });
 $("mtAno").addEventListener("change", e => { mt.ano = +e.target.value; carregarMetas(); });
 $("mtPeriodo").addEventListener("change", e => { mt.periodo = +e.target.value; carregarMetas(); });
 $("mtRep").addEventListener("change", e => { mt.rep = e.target.value; $("mtRep").dataset.tocado = "1"; carregarMetas(); });
