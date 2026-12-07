@@ -272,6 +272,10 @@
   .dsp-anx{margin:0 0 10px;}
   .dsp-anx-tit{font-size:13px;margin-bottom:4px;}
   .dsp-anx-tit small{color:var(--suave);margin-left:6px;}
+  .dsp-tab input.vv{width:86px;padding:4px 6px;border:1.5px solid var(--marca);border-radius:8px;text-align:right;font-size:13px;background:#fffdf3;}
+  .dsp-add-nota{margin:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;}
+  .dsp-add-nota select{min-height:34px;border:1.5px solid var(--borda-forte);border-radius:8px;padding:0 8px;}
+  .dsp-hod .hodk{width:130px;text-align:center;font-weight:700;margin-top:6px;padding:4px 6px;border:1.5px solid #222;border-radius:8px;}
   .dsp-add-foto{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--marca);border:1.5px dashed var(--marca);border-radius:8px;padding:2px 9px;cursor:pointer;}
   .dsp-add-foto:hover{background:var(--acao-fundo);}
   #btnNovaCi{margin-left:10px;min-height:38px;border:none;border-radius:10px;background:var(--marca);color:#fff;font-weight:700;padding:0 14px;cursor:pointer;}
@@ -1242,7 +1246,7 @@ document.addEventListener("keydown", e => {
    Cálculo e regras ficam no servidor (api/_lib/rdv.js); aqui só tela.
    ========================================================================= */
 const URL_RDV = "/api/agenda?recurso=rdv";
-let dspItens = [], dspFiltro = "abertas", dspSel = null, dspOcupado = false, dspPastas = {};
+let dspItens = [], dspFiltro = "abertas", dspSel = null, dspOcupado = false, dspPastas = {}, dspModoVal = false;
 let dspFCons = "", dspFSemana = "", dspFTipo = "";
 const moeda2 = v => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 function numBR(v) { let s = String(v == null ? "" : v).trim(); s = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s; const n = Number(s); return isFinite(n) ? n : 0; }
@@ -1369,9 +1373,10 @@ function reduzirFoto(file) {
   });
 }
 document.addEventListener("change", async e => {
-  const inp = e.target && e.target.dataset && e.target.dataset.addfoto ? e.target : null; if (!inp) return;
+  const ds = (e.target && e.target.dataset) || {};
+  const inp = (ds.addfoto || ds.addhod || ds.addnota) ? e.target : null; if (!inp) return;
   const l = window._dspAtual; if (!l || !podeEditarDesp(l) || !inp.files.length || dspOcupado) return;
-  dspOcupado = true; const cat = inp.dataset.addfoto; const arqs = [...inp.files].slice(0, 4);
+  dspOcupado = true; const cat = ds.addfoto; const arqs = [...inp.files].slice(0, 4);
   $("dspMsg").innerHTML = '<div class="dsp-info">Enviando foto...</div>';
   try {
     const urls = [];
@@ -1382,7 +1387,9 @@ document.addEventListener("change", async e => {
       if (!r.ok || !d.url) throw new Error(d.erro || "Não foi possível enviar a foto.");
       urls.push(d.url);
     }
-    const r2 = await apiRdv("POST", "", { acao: "adicionar_foto", id: l.id, categoria: cat, urls });
+    const r2 = ds.addhod ? await apiRdv("POST", "", { acao: "adicionar_foto_rdv", id: l.id, alvo: ds.addhod, urls: urls.slice(0, 1) })
+      : ds.addnota ? await apiRdv("POST", "", { acao: "adicionar_foto_rdv", id: l.id, alvo: "dia", dia: Number($("addNotaDia").value), urls })
+      : await apiRdv("POST", "", { acao: "adicionar_foto", id: l.id, categoria: cat, urls });
     await carregarDespesas(true); desenharDetalheDesp(r2);
     $("dspMsg").innerHTML = '<div class="dsp-info">Foto adicionada.</div>';
   } catch (x) { $("dspMsg").innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; }
@@ -1400,7 +1407,7 @@ document.getElementById("btnNovaCi").addEventListener("click", async () => {
 });
 
 async function abrirDetalheDesp(id) {
-  dspSel = id; desenharListaDesp();
+  dspSel = id; dspModoVal = false; desenharListaDesp();
   $("dspDetalhe").innerHTML = '<div class="vazio">Carregando...</div>';
   try { desenharDetalheDesp(await apiRdv("GET", "&id=" + id)); }
   catch (e) { $("dspDetalhe").innerHTML = `<div class="dsp-aviso">${esc(e.message)}</div>`; }
@@ -1449,17 +1456,20 @@ function desenharDetalheDesp(l) {
     const vkm = (tot.vkm || 0).toFixed(2).replace(".", ",");
     const linhas = (d.dias || []).map((x, i) => {
       const mov = x.kmRodado || x.hotel || x.almoco || x.cafe || x.jantar || x.aviso;
-      const vb = (v, tipo) => v > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="${tipo}" title="Ver a nota">${moeda2(v)}</button>` : moeda2(0);
+      const vi = (v, k) => `<input class="vv" inputmode="decimal" data-k="${k}" data-i="${i}" data-orig="${Number(v || 0).toFixed(2)}" value="${Number(v || 0).toFixed(2).replace(".", ",")}">`;
+      const ed = editavel && dspModoVal;
+      const vb0 = (v, tipo) => v > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="${tipo}" title="Ver a nota">${moeda2(v)}</button>` : moeda2(0);
       const aConj = x.almocoPessoas > 1 ? x.almoco : 0, jConj = x.jantarPessoas > 1 ? x.jantar : 0;
       const pess = [];
       if (x.almoco > 0 && x.almocoPessoas > 1) pess.push(`<b>Almoço — ${x.almocoPessoas} pessoas (ele e mais ${x.almocoPessoas - 1}):</b> ` + (x.participantes || []).map(q => esc(q.nome) + " (" + esc(q.cargo) + ", " + esc(q.local) + ")").join("; "));
       if (x.jantar > 0 && x.jantarPessoas > 1) pess.push(`<b>Jantar — ${x.jantarPessoas} pessoas (ele e mais ${x.jantarPessoas - 1}):</b> ` + (x.jantarParticipantes || []).map(q => esc(q.nome) + " (" + esc(q.cargo) + ", " + esc(q.local) + ")").join("; "));
       const kmIni = editavel ? `<input class="km" inputmode="numeric" data-k="ini" data-i="${i}" data-orig="${x.kmIni}" value="${x.kmIni}">` : num(x.kmIni);
       const kmFim = editavel ? `<input class="km" inputmode="numeric" data-k="fim" data-i="${i}" data-orig="${x.kmFimInformado == null ? "" : x.kmFimInformado}" value="${x.kmFimInformado == null ? "" : x.kmFimInformado}">` : num(x.kmFim);
-      const conjBtns = [aConj > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="almoco" title="Ver a nota">Almoço ${moeda2(aConj)}</button>` : "", jConj > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="jantar" title="Ver a nota">Jantar ${moeda2(jConj)}</button>` : ""].filter(Boolean).join("<br>") || moeda2(0);
+      const vb = (v, tipo, conj) => ed ? (conj ? "—" : vi(v, tipo)) : vb0(v, tipo);
+      const conjBtns = ed ? [x.almocoPessoas > 1 ? "Almoço " + vi(x.almoco, "almoco") : "", x.jantarPessoas > 1 ? "Jantar " + vi(x.jantar, "jantar") : ""].filter(Boolean).join("<br>") || "—" : [aConj > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="almoco" title="Ver a nota">Almoço ${moeda2(aConj)}</button>` : "", jConj > 0 ? `<button type="button" class="dsp-valor" data-dia="${i}" data-tp="jantar" title="Ver a nota">Jantar ${moeda2(jConj)}</button>` : ""].filter(Boolean).join("<br>") || moeda2(0);
       return `<tr class="${mov ? "" : "zero"}"><td>${DIAS_CURTO[i]} ${dm(x.data)}</td><td class="c-km">${kmIni}</td><td class="c-km">${kmFim}</td><td class="c-km">${num(x.kmRodado)}</td><td class="t c-km">${esc(x.kmDescricao)}</td>
         <td class="c-hotel">${vb(x.hotel, "hotel")}</td><td class="t c-hotel">${esc(x.hotelDescricao)}</td>
-        <td class="c-ref">${vb(x.almoco - aConj, "almoco")}</td><td class="c-ref">${vb(x.cafe || 0, "cafe")}</td><td class="c-ref">${vb(x.jantar - jConj, "jantar")}</td>
+        <td class="c-ref">${vb(x.almoco - aConj, "almoco", x.almocoPessoas > 1)}</td><td class="c-ref">${vb(x.cafe || 0, "cafe")}</td><td class="c-ref">${vb(x.jantar - jConj, "jantar", x.jantarPessoas > 1)}</td>
         <td class="c-pre">${conjBtns}</td>
         <td class="t c-pre">${pess.join("<br>")}</td><td class="c-out">${vb(x.aviso, "aviso")}</td>
         <td class="t">${esc(x.descricao)}</td><td class="c-tot"><b>${moeda2((tot.porDia || [])[i])}</b></td></tr>`;
@@ -1468,10 +1478,11 @@ function desenharDetalheDesp(l) {
     const difHod = (Number(kmHod) || 0) - (Number(d.kmInicial) || 0);
     const hod = `<div class="dsp-sec">Hodômetro (conferência)</div>
       <div class="dsp-hod">
-        <div><span class="rot">HODÔMETRO INICIAL</span>${d.fotoHodometroIni ? `<img data-ver="hod" src="${esc(d.fotoHodometroIni)}" alt="Hodômetro inicial">${btnExcluirFoto(d.fotoHodometroIni, editavel)}` : '<div class="vazio">Sem foto</div>'}<div><span class="kmv">${num(d.kmInicial)}</span></div></div>
-        <div><span class="rot">HODÔMETRO FINAL</span>${d.fotoHodometroFim ? `<img data-ver="hod" src="${esc(d.fotoHodometroFim)}" alt="Hodômetro final">${btnExcluirFoto(d.fotoHodometroFim, editavel)}` : '<div class="vazio">Sem foto</div>'}<div><span class="kmv">${num(kmHod)}</span></div></div>
+        <div><span class="rot">HODÔMETRO INICIAL</span>${d.fotoHodometroIni ? `<img data-ver="hod" src="${esc(d.fotoHodometroIni)}" alt="Hodômetro inicial">${btnExcluirFoto(d.fotoHodometroIni, editavel)}` : '<div class="vazio">Sem foto</div>'}<div>${editavel ? `<input class="km hodk" data-hk="ini" data-orig="${d.kmInicial}" value="${d.kmInicial}" inputmode="numeric" title="KM do hodômetro inicial">` : `<span class="kmv">${num(d.kmInicial)}</span>`}</div>${editavel ? '<label class="dsp-add-foto"><input type="file" accept="image/*" hidden data-addhod="hodIni">' + (d.fotoHodometroIni ? "Trocar foto" : "+ Adicionar foto") + '</label>' : ""}</div>
+        <div><span class="rot">HODÔMETRO FINAL</span>${d.fotoHodometroFim ? `<img data-ver="hod" src="${esc(d.fotoHodometroFim)}" alt="Hodômetro final">${btnExcluirFoto(d.fotoHodometroFim, editavel)}` : '<div class="vazio">Sem foto</div>'}<div>${editavel ? `<input class="km hodk" data-hk="fim" data-orig="${kmHod == null ? "" : kmHod}" value="${kmHod == null ? "" : kmHod}" inputmode="numeric" title="KM do hodômetro final">` : `<span class="kmv">${num(kmHod)}</span>`}</div>${editavel ? '<label class="dsp-add-foto"><input type="file" accept="image/*" hidden data-addhod="hodFim">' + (d.fotoHodometroFim ? "Trocar foto" : "+ Adicionar foto") + '</label>' : ""}</div>
       </div>
       <div class="dsp-hod-dif"><span>${num(difHod)} km</span></div>
+      ${editavel ? '<div class="dsp-barra"><button type="button" id="btnSalvarHod">Salvar KM do hodômetro</button></div>' : ""}
       ${d.kmFinal != null && Number(d.kmFinal) !== Number(kmHod) ? `<div class="dsp-aviso">Atenção: o último KM dos dias (${num(d.kmFinal)}) não bate com o hodômetro final (${num(kmHod)}).</div>` : ""}`;
     const cats = `<div class="dsp-cats">
       <div class="dsp-cat tot"><small>Total do RDV</small><b>${moeda2(tot.total)}</b></div>
@@ -1484,7 +1495,7 @@ function desenharDetalheDesp(l) {
     (d.dias || []).forEach((x, i) => (x.fotos || []).forEach((u, k) => fotos.push({ url: u, rot: `Nota ${DIAS_CURTO[i]} ${k + 1}` })));
     const ajustes = (d.ajustesGestor || []).length ? `<div class="dsp-sec">Ajustes feitos pelo gestor</div><ul class="dsp-aj">${d.ajustesGestor.map(a => `<li><b>${esc(a.por)}</b> em ${esc(String(a.em).slice(0, 16).replace("T", " "))}: ${a.mudancas.map(esc).join("; ")}</li>`).join("")}</ul>` : "";
     corpo = `${cats}
-      <div class="dsp-barra"><button type="button" id="btnExcelPrevia">Baixar Excel (prévia do layout)</button><button type="button" id="btnAgendaRdv">Ver agenda da semana e da próxima</button>${editavel ? '<button type="button" id="btnSalvarKm">Salvar ajuste de KM</button>' : ""}</div>
+      <div class="dsp-barra"><button type="button" id="btnExcelPrevia">Baixar Excel (prévia do layout)</button><button type="button" id="btnAgendaRdv">Ver agenda da semana e da próxima</button>${editavel ? '<button type="button" id="btnSalvarKm">Salvar ajuste de KM</button>' : ""}${editavel ? (dspModoVal ? '<button type="button" id="btnSalvarValores" class="dsp-ok">Salvar valores das notas</button><button type="button" id="btnCancelarValores">Cancelar edição</button>' : '<button type="button" id="btnEditarValores">Editar valores das notas</button>') : ""}</div>
       <div id="dspAgenda"></div><div id="dspKmMsg"></div>
       <div class="tabela-wrap"><table class="dsp-tab" id="dspTabRdv"><thead><tr><th>Dia</th><th class="c-km">KM inicial</th><th class="c-km">KM final</th><th class="c-km">Rodado</th><th class="t c-km">Descrição do KM rodado</th><th class="c-hotel">Hotel</th><th class="t c-hotel">Hotel (nome e cidade)</th><th class="c-ref">Almoço</th><th class="c-ref" title="Somente consumo individual">Café manhã / tarde</th><th class="c-ref">Jantar</th><th class="c-pre">Despesa pré aprovada (Almoço ou Jantar com mais de uma pessoa)</th><th class="t c-pre">Pessoas / quem participou</th><th class="c-out">Aviso</th><th class="t">Descrição da despesa</th><th class="c-tot">Total do dia</th></tr></thead><tbody>${linhas}</tbody>
       <tfoot><tr><td>Total</td><td class="c-km"></td><td class="c-km"></td><td class="c-km">${num(tot.km)} km</td><td class="t c-km">KM: ${moeda2(tot.valorKm)} (R$ ${vkm}/km)</td><td class="c-hotel">${moeda2(tot.hotel)}</td><td class="c-hotel"></td><td class="c-ref">${moeda2(tot.almocoInd)}</td><td class="c-ref">${moeda2(tot.cafe || 0)}</td><td class="c-ref">${moeda2(tot.jantarInd)}</td><td class="c-pre">${moeda2(tot.refeicoesConj)}</td><td class="c-pre"></td><td class="c-out">${moeda2(tot.aviso)}</td><td class="t"></td><td class="c-tot">Total ${moeda2(tot.total)}</td></tr></tfoot></table></div>
@@ -1494,7 +1505,8 @@ function desenharDetalheDesp(l) {
       ${(d.diasSemAgenda || []).length ? `<dl class="dsp-kv"><dt>Sem agenda na próxima semana</dt><dd>${d.diasSemAgenda.map(x => dm(x.data) + ": " + esc(x.motivo)).join("; ")}</dd></dl>` : ""}
       ${d.observacao ? `<dl class="dsp-kv"><dt>Observações</dt><dd>${esc(d.observacao)}</dd></dl>` : ""}
       ${d.veiculo || d.placa ? `<dl class="dsp-kv"><dt>Veículo / placa</dt><dd>${esc(d.veiculo)} ${esc(d.placa)}</dd></dl>` : ""}
-      ${fotosHtml(fotos, editavel)}`;
+      ${fotosHtml(fotos, editavel)}
+      ${editavel ? `<div class="dsp-add-nota"><b>Adicionar foto de nota:</b> <select id="addNotaDia">${(d.dias || []).map((x, i) => `<option value="${i}">${DIAS_CURTO[i]} ${dm(x.data)}</option>`).join("")}</select> <label class="dsp-add-foto"><input type="file" accept="image/*" multiple hidden data-addnota="1">+ Foto da nota</label></div>` : ""}`;
   } else {
     const e = d.entrega || {};
     const editavel = podeEditarDesp(l);
@@ -1598,7 +1610,7 @@ function desenharDetalheDesp(l) {
         <div><label for="gEmissao" class="req">Data de emissão</label><input id="gEmissao" type="date" value="${esc(g.emissao || "")}"></div>
         <div><label for="gVenc" class="req">Data de vencimento</label><input id="gVenc" type="date" value="${esc(g.vencimento || "")}"></div>
         ${l.tipo === "RDV" ? `<div><label for="gDemanda">Demanda da semana (R$)</label><input id="gDemanda" inputmode="decimal" value="${String(l.demanda ? l.demanda.valor : 0).replace(".", ",")}"></div>` : ""}
-        ${l.tipo === "CI" ? `<div><label for="gNumero">Nº da CI (opcional)</label><input id="gNumero" maxlength="30" value="${esc(g.numero || "")}" placeholder="Ex.: FF0019/26"></div>` : ""}
+        ${l.tipo === "CI" ? `<div><label for="gNumero">Nº da CI (código de identificação)</label><input id="gNumero" maxlength="30" value="${esc(g.numero || d.codigoCi || "")}" placeholder="Ex.: FF0037-26"></div>` : ""}
       </div>
       <div style="margin-top:12px;"><label for="gDesc" class="req">Descrição</label><textarea id="gDesc" rows="2" maxlength="1500">${esc(desc)}</textarea></div>
       <div id="gRecusaBox" class="oculto" style="margin-top:12px;"><label for="gMotivo">Motivo da recusa (o consultor de pecuária vai ver)</label><input id="gMotivo" maxlength="400"></div>
@@ -1752,6 +1764,40 @@ document.getElementById("dspDetalhe").addEventListener("click", async e => {
       const lista = (blk, tit) => `<h5>${tit} (${dm(blk.de)} a ${dm(blk.ate)})</h5>` + (blk.itens.length ? `<ul>${blk.itens.map(c => `<li><b>${dm(c.data)} ${esc(c.hora)}</b> · ${esc(c.tipo || "")} · ${esc(c.cliente || "")}${c.assunto ? " — " + esc(c.assunto) : ""}${c.realizada ? ` <span style="color:var(--c-ok)">(realizada${c.assuntoRealizado ? ": " + esc(c.assuntoRealizado) : ""})</span>` : ""}</li>`).join("")}</ul>` : '<div class="vazio">Nada agendado.</div>');
       box.innerHTML = `<div class="dsp-agenda"><b>Agenda de ${esc(r.promotor)}</b>${lista(r.semana, "Semana do RDV")}${lista(r.proxima, "Próxima semana (planejamento)")}</div>`;
     } catch (x) { box.innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; }
+    return;
+  }
+  if (e.target.id === "btnEditarValores") { dspModoVal = true; desenharDetalheDesp(l); return; }
+  if (e.target.id === "btnCancelarValores") { dspModoVal = false; desenharDetalheDesp(l); return; }
+  if (e.target.id === "btnSalvarValores") {
+    const dias = {};
+    document.querySelectorAll("#dspTabRdv input.vv").forEach(inp => {
+      const x = l.dados.dias[Number(inp.dataset.i)]; if (numBR(inp.value) === Number(inp.dataset.orig) && inp.value.trim() !== "") return;
+      const o = dias[x.data] || (dias[x.data] = { data: x.data }); o[inp.dataset.k] = inp.value.trim() === "" ? 0 : numBR(inp.value);
+    });
+    const lista = Object.values(dias);
+    if (!lista.length) { dspModoVal = false; desenharDetalheDesp(l); $("dspKmMsg").innerHTML = '<div class="dsp-info">Nenhum valor foi alterado.</div>'; return; }
+    if (dspOcupado) return; dspOcupado = true; e.target.disabled = true;
+    try {
+      const r = await apiRdv("POST", "", { acao: "ajustar_valores", id: l.id, dias: lista });
+      dspModoVal = false; await carregarDespesas(true); desenharDetalheDesp(r);
+      $("dspKmMsg").innerHTML = '<div class="dsp-info">Valores ajustados. O total do RDV e o campo "Valor" foram recalculados — confira antes de aprovar.</div>';
+    } catch (x) { $("dspKmMsg").innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; e.target.disabled = false; }
+    finally { dspOcupado = false; }
+    return;
+  }
+  if (e.target.id === "btnSalvarHod") {
+    const i1 = document.querySelector('input.hodk[data-hk="ini"]'), i2 = document.querySelector('input.hodk[data-hk="fim"]');
+    const corpo = { acao: "ajustar_valores", id: l.id, dias: [] };
+    if (i1 && i1.value.trim() !== i1.dataset.orig) corpo.kmInicial = numBR(i1.value);
+    if (i2 && i2.value.trim() !== i2.dataset.orig && i2.value.trim() !== "") corpo.kmFinalHodometro = numBR(i2.value);
+    if (corpo.kmInicial === undefined && corpo.kmFinalHodometro === undefined) { $("dspKmMsg").innerHTML = '<div class="dsp-info">Nenhuma alteração no hodômetro.</div>'; return; }
+    if (dspOcupado) return; dspOcupado = true; e.target.disabled = true;
+    try {
+      const r = await apiRdv("POST", "", corpo);
+      await carregarDespesas(true); desenharDetalheDesp(r);
+      $("dspKmMsg").innerHTML = '<div class="dsp-info">Hodômetro ajustado. Confira o KM dos dias e o total antes de aprovar.</div>';
+    } catch (x) { $("dspKmMsg").innerHTML = `<div class="dsp-aviso">${esc(x.message)}</div>`; e.target.disabled = false; }
+    finally { dspOcupado = false; }
     return;
   }
   if (e.target.id === "btnSalvarKm") {
