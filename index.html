@@ -142,6 +142,27 @@
   .pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
   .pm-chips span{font-size:11px;color:#4a5a51;}
   .pm-chips b{color:#1b2a22;}
+  /* Minhas metas (consultor) */
+  .acao-rapida[data-acao=minhasMetas]{--cor-acao:var(--marca);}
+  #gradeMinhasMetas{margin-top:12px;}
+  .mn-voltar{border:none;background:none;color:var(--marca);font-weight:700;font-size:14px;padding:4px 0;cursor:pointer;}
+  .mn-card{background:#fff;border:1px solid #e3e9e5;border-left:4px solid var(--cm);border-radius:14px;margin-bottom:10px;overflow:hidden;}
+  .mn-topo{display:grid;grid-template-columns:96px 1fr auto;grid-template-areas:"g info pill";align-items:center;gap:6px 10px;width:100%;border:none;background:transparent;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;position:relative;}
+  .mn-g{grid-area:g;} .mn-gauge{width:96px;height:auto;display:block;}
+  .mn-info{grid-area:info;min-width:0;}
+  .mn-tit{font-size:13px;font-weight:800;color:#26332c;line-height:1.25;}
+  .mn-sub{font-size:11px;color:#6b7a72;}
+  .mn-val{font-size:12px;color:#5a6a61;margin-top:3px;} .mn-val b{font-size:14px;color:#26332c;}
+  .mn-linha{font-size:11.5px;color:#4a5a51;margin-top:2px;} .mn-linha b{color:#1b2a22;}
+  .mn-pill{grid-area:pill;align-self:start;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;color:var(--cm);background:color-mix(in srgb,var(--cm) 13%,#fff);white-space:nowrap;}
+  .mn-seta{position:absolute;right:10px;bottom:10px;color:#8a978f;transition:transform .15s;}
+  .mn-card.ab .mn-seta{transform:rotate(180deg);}
+  .mn-corpo{border-top:1px solid #e3e9e5;padding:10px 14px 14px;background:#fafbfa;}
+  .mn-desc{font-size:12.5px;color:#4a5a51;margin:0 0 8px;line-height:1.4;}
+  .mn-kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed #e3e9e5;} .mn-kv span{color:#6b7a72;} .mn-kv b{color:#1b2a22;text-align:right;}
+  .mn-prod-tit{font-size:12px;font-weight:800;color:var(--marca);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em;}
+  .mn-prods{display:flex;flex-wrap:wrap;gap:6px;} .mn-prods span{font-size:12px;background:#fff;border:1px solid #dfe7e2;border-radius:8px;padding:4px 8px;}
+  .mn-dica{font-size:11.5px;color:#7a887f;margin:8px 2px 0;}
   .cartao-claro{background:var(--azul-petroleo);}
   .cartao-preto{background:var(--preto-card);}
   .cartao-ambar{background:var(--ambar);}
@@ -912,9 +933,9 @@
         <div class="cartao cartao-preto"><div class="cartao-numero" id="statPedidos">—</div><span class="cartao-icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span><div class="cartao-legenda">Pedidos</div></div>
         <div class="cartao cartao-escuro"><div class="cartao-numero" id="statVendas">—</div><span class="cartao-icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div class="cartao-legenda">Total de vendas</div></div>
       </div>
-      <div id="areaMinhasMetas" class="oculto">
-        <h3 class="subtitulo-secao">Minhas metas</h3>
-        <div id="listaMinhasMetas" class="card" style="padding:14px 16px;"></div>
+      <div id="areaMinhasMetas" class="oculto"><div id="listaMinhasMetas"></div></div>
+      <div class="grid-acoes" id="gradeMinhasMetas">
+        <button class="acao-rapida acao-unica oculto" id="acaoMinhasMetas" data-acao="minhasMetas" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Ver minhas metas</button>
       </div>
       <h3 class="subtitulo-secao">Registrar</h3>
       <div class="grid-acoes">
@@ -938,6 +959,13 @@
     </section>
 
     <!-- FAZENDAS -->
+    <!-- MINHAS METAS (consultor) -->
+    <section id="pagMinhasMetas" class="pagina oculto">
+      <button type="button" class="mn-voltar" id="mnVoltar">&#8249; Início</button>
+      <h2 class="titulo-pagina">Minhas metas</h2>
+      <div id="mnLista"><div class="carregando-lista">Carregando...</div></div>
+    </section>
+
     <section id="pagFazendas" class="pagina oculto">
       <h2 class="titulo-pagina">Fazendas</h2>
       <input type="text" id="buscaFazendaLista" placeholder="Buscar por fazenda ou proprietário...">
@@ -2053,7 +2081,7 @@ const PROJETO_AGD = "Projeto Lançamentos - AGD's";
 // Pedido "via Projeto AGD's": nome único para todos os consultores (os nomes antigos por
 // consultor, "… AGD's - FULANO", continuam reconhecidos nos registros já lançados).
 function ehProjetoAgd(revenda) { return /AGD'?s/i.test(String(revenda || "")); }
-const PROMOTOR_CLIENTE = [{"Promotor": "AROLDO", "Cliente": "CASA RURAL AGROPECUARIA LOANDA LTDA"}, {"Promotor": "AROLDO", "Cliente": "EPA PIRES & PIRES LTDA"}, {"Promotor": "AROLDO", "Cliente": "GRACIOSA AGROPECUARIA LTDA"}, {"Promotor": "AROLDO", "Cliente": "GRUPO POMARO"}, {"Promotor": "AROLDO", "Cliente": "GRUPO VIUDES"}, {"Promotor": "AROLDO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GUSTAVO", "Cliente": "CLEISO CELLA & CIA LTDA  - ME"}, {"Promotor": "GUSTAVO", "Cliente": "COASUL COOPERATIVA AGROINDUSTRIAL"}, {"Promotor": "GUSTAVO", "Cliente": "COMERCIAL AGROVETERINARIA MALYS LTDA"}, {"Promotor": "GUSTAVO", "Cliente": "H P AGRONUTRI COMERCIO E REPRESENTAÇÃO LTDA  - ME"}, {"Promotor": "GUSTAVO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GABRIEL", "Cliente": "COOPERATIVA AGRICOLA MISTA SAO CRISTOVAO LTDA"}, {"Promotor": "GABRIEL", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GABRIEL", "Cliente": "VALE NUTRICAO E SAUDE ANIMAL LTDA"}, {"Promotor": "GABRIEL S", "Cliente": "BOFF & BOFF LTDA"}, {"Promotor": "GABRIEL S", "Cliente": "CARLOS ROBERTO BUENO & CIA LTDA - ME"}, {"Promotor": "GABRIEL S", "Cliente": "COAGRO COOPERATIVA AGROINDUSTRIAL"}, {"Promotor": "GABRIEL S", "Cliente": "COOPERATIVA DE LEITE DA AGRICULTURA FAMILIAR DE SALTO DO LONTRA"}, {"Promotor": "GABRIEL S", "Cliente": "D. C. DE LIMA AGROCENTER EIRELI"}, {"Promotor": "GABRIEL S", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GIANCARLO", "Cliente": "COOPERATIVA DE DESENVOLVIMENTO E PRODUCAO AGROPECUARIA - CODEPA"}, {"Promotor": "GIANCARLO", "Cliente": "GRUPO PASQUALOTO"}, {"Promotor": "GIANCARLO", "Cliente": "MARTINS DISTRIBUIDORA DE PRODUTOS AGROPECUARIOS LTDA - ME"}, {"Promotor": "GIANCARLO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "JOAO TALES", "Cliente": "AGRO-MANICA COMERCIO E REPRESENTACOES DE PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "AGROPECUARIA APOEMA LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "COAMIG AGROINDUSTRIAL COOPERATIVA"}, {"Promotor": "JOAO TALES", "Cliente": "D L DA SILVA LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "FEMAGRI COMERCIO DE PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "GRUPO SIMIONATO"}, {"Promotor": "JOAO TALES", "Cliente": "KATUAGRO COMERCIO DE PRODUTOS AGROPECUARIOS LTDA - EPP"}, {"Promotor": "JOAO TALES", "Cliente": "P BODNAR AGROPECUARIA - ME"}, {"Promotor": "JOAO TALES", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "KAUANA", "Cliente": "3B AGRO LTDA"}, {"Promotor": "KAUANA", "Cliente": "AMIGOS DO CAMPO AGROPECUARIA LTDA"}, {"Promotor": "KAUANA", "Cliente": "DAZAK BROCARDO LTDA - ME"}, {"Promotor": "KAUANA", "Cliente": "GRUPO BRANDIELLI"}, {"Promotor": "KAUANA", "Cliente": "OLADIR ANTONIO COMELLI LTDA"}, {"Promotor": "KAUANA", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "KAUANA", "Cliente": "RANCHO DO LEITE"}, {"Promotor": "LEONARDO", "Cliente": "COAGRU COOPERATIVA AGROINDUSTRIAL UNIAO"}, {"Promotor": "LEONARDO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "LEONARDO", "Cliente": "RANCHO DO LEITE"}, {"Promotor": "LUCAS", "Cliente": "COCARI - COOPERATIVA AGROPECUARIA E INDUSTRIAL"}, {"Promotor": "LUCAS", "Cliente": "COMERCIAL IBAITI"}, {"Promotor": "LUCAS", "Cliente": "GRUPO AGROCAMPO"}, {"Promotor": "LUCAS", "Cliente": "HARA AGRONEGOCIOS PR-445"}, {"Promotor": "LUCAS", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "LUCAS", "Cliente": "RURAL NORTE DISTRIBUIDORA DE INSUMOS AGRICOLAS LTDA"}, {"Promotor": "LUCAS", "Cliente": "SOLUCAO PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "MARIANA", "Cliente": "AGRO PECUARIA ALIANCA LTDA - EPP"}, {"Promotor": "MARIANA", "Cliente": "ARROBA NUTRICAO ANIMAL LTDA - EPP"}, {"Promotor": "MARIANA", "Cliente": "ASSOCIACAO DOS PRODUTORES DE LEITE DE PEROLA - APEROLEITE"}, {"Promotor": "MARIANA", "Cliente": "COOPERATIVA DOS PRODUTORES DE LEITE DO TERRITORIO ENTRE RIOS - COOPELE"}, {"Promotor": "MARIANA", "Cliente": "FABRICIO G. RAZENTE & CIA. LTDA."}, {"Promotor": "MARIANA", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "PEDRO", "Cliente": "FELIPE MENEGAS ME"}, {"Promotor": "PEDRO", "Cliente": "GRUPO BRANDIELLI"}, {"Promotor": "PEDRO", "Cliente": "GRUPO GALERA"}, {"Promotor": "PEDRO", "Cliente": "OLADIR ANTONIO COMELLI LTDA"}, {"Promotor": "PEDRO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "PEDRO", "Cliente": "RL PRODUTOS AGROPECUARIOS"}, {"Promotor": "PEDRO", "Cliente": "SIMIONATTO & SANSIGOLO LTDA"}, {"Promotor": "PEDRO", "Cliente": "TERRAGRZ COMERCIO DE PRODUTOS AGROPECUARIOS EIRELLE- ME"}, {"Promotor": "PEDRO", "Cliente": "VICTOR LUIZ ZAGO ME"}];
+const PROMOTOR_CLIENTE = [{"Promotor": "AROLDO", "Cliente": "CASA RURAL AGROPECUARIA LOANDA LTDA"}, {"Promotor": "AROLDO", "Cliente": "EPA PIRES & PIRES LTDA"}, {"Promotor": "AROLDO", "Cliente": "GRACIOSA AGROPECUARIA LTDA"}, {"Promotor": "AROLDO", "Cliente": "GRUPO POMARO"}, {"Promotor": "AROLDO", "Cliente": "GRUPO VIUDES"}, {"Promotor": "AROLDO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GUSTAVO", "Cliente": "CLEISO CELLA & CIA LTDA  - ME"}, {"Promotor": "GUSTAVO", "Cliente": "COASUL COOPERATIVA AGROINDUSTRIAL"}, {"Promotor": "GUSTAVO", "Cliente": "COMERCIAL AGROVETERINARIA MALYS LTDA"}, {"Promotor": "GUSTAVO", "Cliente": "H P AGRONUTRI COMERCIO E REPRESENTAÇÃO LTDA  - ME"}, {"Promotor": "GUSTAVO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GABRIEL", "Cliente": "COOPERATIVA AGRICOLA MISTA SAO CRISTOVAO LTDA"}, {"Promotor": "GABRIEL", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GABRIEL", "Cliente": "VALE NUTRICAO E SAUDE ANIMAL LTDA"}, {"Promotor": "GABRIEL S", "Cliente": "BOFF & BOFF LTDA"}, {"Promotor": "GABRIEL S", "Cliente": "CARLOS ROBERTO BUENO & CIA LTDA - ME"}, {"Promotor": "GABRIEL S", "Cliente": "COAGRO COOPERATIVA AGROINDUSTRIAL"}, {"Promotor": "GABRIEL S", "Cliente": "COOPERATIVA DE LEITE DA AGRICULTURA FAMILIAR DE SALTO DO LONTRA"}, {"Promotor": "GABRIEL S", "Cliente": "D. C. DE LIMA AGROCENTER EIRELI"}, {"Promotor": "GABRIEL S", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "GIANCARLO", "Cliente": "COOPERATIVA DE DESENVOLVIMENTO E PRODUCAO AGROPECUARIA - CODEPA"}, {"Promotor": "GIANCARLO", "Cliente": "GRUPO PASQUALOTO"}, {"Promotor": "GIANCARLO", "Cliente": "MARTINS DISTRIBUIDORA DE PRODUTOS AGROPECUARIOS LTDA - ME"}, {"Promotor": "GIANCARLO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "JOAO TALES", "Cliente": "AGRO-MANICA COMERCIO E REPRESENTACOES DE PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "AGROPECUARIA APOEMA LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "COAMIG AGROINDUSTRIAL COOPERATIVA"}, {"Promotor": "JOAO TALES", "Cliente": "D L DA SILVA LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "FEMAGRI COMERCIO DE PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "JOAO TALES", "Cliente": "GRUPO SIMIONATO"}, {"Promotor": "JOAO TALES", "Cliente": "KATUAGRO COMERCIO DE PRODUTOS AGROPECUARIOS LTDA - EPP"}, {"Promotor": "JOAO TALES", "Cliente": "P BODNAR AGROPECUARIA - ME"}, {"Promotor": "JOAO TALES", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "KAUANA", "Cliente": "3B AGRO LTDA"}, {"Promotor": "KAUANA", "Cliente": "AMIGOS DO CAMPO AGROPECUARIA LTDA"}, {"Promotor": "KAUANA", "Cliente": "DAZAK BROCARDO LTDA - ME"}, {"Promotor": "KAUANA", "Cliente": "GRUPO BRANDIELLI"}, {"Promotor": "KAUANA", "Cliente": "OLADIR ANTONIO COMELLI LTDA"}, {"Promotor": "KAUANA", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "KAUANA", "Cliente": "RANCHO DO LEITE"}, {"Promotor": "LEONARDO", "Cliente": "COAGRU COOPERATIVA AGROINDUSTRIAL UNIAO"}, {"Promotor": "LEONARDO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "LEONARDO", "Cliente": "RANCHO DO LEITE"}, {"Promotor": "LUCAS", "Cliente": "COCARI - COOPERATIVA AGROPECUARIA E INDUSTRIAL"}, {"Promotor": "LUCAS", "Cliente": "COMERCIAL IBAITI"}, {"Promotor": "LUCAS", "Cliente": "GRUPO AGROCAMPO"}, {"Promotor": "LUCAS", "Cliente": "HARA AGRONEGOCIOS PR-445"}, {"Promotor": "LUCAS", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "LUCAS", "Cliente": "RURAL NORTE DISTRIBUIDORA DE INSUMOS AGRICOLAS LTDA"}, {"Promotor": "LUCAS", "Cliente": "SOLUCAO PRODUTOS AGROPECUARIOS LTDA"}, {"Promotor": "MARIANA", "Cliente": "AGRO PECUARIA ALIANCA LTDA - EPP"}, {"Promotor": "MARIANA", "Cliente": "ARROBA NUTRICAO ANIMAL LTDA - EPP"}, {"Promotor": "MARIANA", "Cliente": "ASSOCIACAO DOS PRODUTORES DE LEITE DE PEROLA - APEROLEITE"}, {"Promotor": "MARIANA", "Cliente": "COOPERATIVA DOS PRODUTORES DE LEITE DO TERRITORIO ENTRE RIOS - COOPELE"}, {"Promotor": "MARIANA", "Cliente": "FABRICIO G. RAZENTE & CIA. LTDA."}, {"Promotor": "MARIANA", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "PEDRO", "Cliente": "FELIPE MENEGAS ME"}, {"Promotor": "PEDRO", "Cliente": "FERTIZAN"}, {"Promotor": "PEDRO", "Cliente": "GRUPO BRANDIELLI"}, {"Promotor": "PEDRO", "Cliente": "GRUPO GALERA"}, {"Promotor": "PEDRO", "Cliente": "OLADIR ANTONIO COMELLI LTDA"}, {"Promotor": "PEDRO", "Cliente": "Projeto Lançamentos - AGD's"}, {"Promotor": "PEDRO", "Cliente": "RL PRODUTOS AGROPECUARIOS"}, {"Promotor": "PEDRO", "Cliente": "SIMIONATTO & SANSIGOLO LTDA"}, {"Promotor": "PEDRO", "Cliente": "TERRAGRZ COMERCIO DE PRODUTOS AGROPECUARIOS EIRELLE- ME"}, {"Promotor": "PEDRO", "Cliente": "VICTOR LUIZ ZAGO ME"}];
 
 
 
@@ -2606,6 +2634,7 @@ function iniciarApp() {
     ? "Como Gerente/Desenvolvedor, você edita o catálogo de produtos e vê relatórios de todos os consultores de pecuária."
     : "Como Consultor de Pecuária, você vê e lança dados só da sua própria carteira. O catálogo de produtos é somente leitura.";
   document.getElementById("acaoMetas").classList.toggle("oculto", !ehGestor());
+  document.getElementById("acaoMinhasMetas").classList.toggle("oculto", ehGestor());
   document.getElementById("acaoGestorDesktop").classList.remove("oculto");
   document.getElementById("rotuloAcaoGestor").textContent = ehGestor() ? "Visão gerencial" : "Minha análise";
   ajustarGradeAcoes();
@@ -2710,6 +2739,9 @@ document.querySelectorAll(".acao-rapida").forEach(btn => {
       carregarRelatorios();
     } else if (acao === "calendario") {
       abrirCalendario();
+    } else if (acao === "minhasMetas") {
+      mostrarPagina("minhasMetas");
+      carregarPaginaMinhasMetas();
     } else if (acao === "metas") {
       mostrarPagina("metas");
       carregarPaginaMetas();
@@ -6241,19 +6273,77 @@ function renderListaProgressoMeta(areaId, alvoId, lista, mostrarRep) {
   area.classList.remove("oculto");
 }
 
-// Início: metas vigentes do próprio usuário (se tiver alguma cadastrada)
-async function carregarMinhasMetas() {
+// Início: as metas saíram da tela inicial; ficam atrás do botão "Ver minhas metas" (página #pagMinhasMetas).
+async function carregarMinhasMetas() { document.getElementById("areaMinhasMetas").classList.add("oculto"); }
+
+
+/* ---------- Página "Minhas metas" (consultor): velocímetro por meta; clicando abre produtos e descrição ---------- */
+let mnCestas = null;
+function gaugeMeta(r) {
+  const p = Math.max(0, Math.min(100, Number(r.percentual) || 0));
+  const cor = r.situacao === "batida" ? "#2f8f4e" : (r.situacao === "no_ritmo" ? "#c99a1f" : (r.situacao === "futura" ? "#9aa5ab" : "#c0392b"));
+  const ex = (r.situacao === "futura" || !r.meta) ? null : Math.max(0, Math.min(100, r.esperado / r.meta * 100));
+  let tick = "";
+  if (ex !== null) { const a = Math.PI * (1 - ex / 100); tick = `<line x1="${(60 + 41 * Math.cos(a)).toFixed(1)}" y1="${(58 - 41 * Math.sin(a)).toFixed(1)}" x2="${(60 + 55 * Math.cos(a)).toFixed(1)}" y2="${(58 - 55 * Math.sin(a)).toFixed(1)}" stroke="#1b2a22" stroke-width="2.6" stroke-linecap="round"/>`; }
+  const arco = "M12 58 A48 48 0 0 1 108 58";
+  const txt = (Number(r.percentual) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+  return `<svg viewBox="0 0 120 70" class="mn-gauge" role="img" aria-label="Atingimento ${txt}"><path d="${arco}" pathLength="100" fill="none" stroke="#e8edf0" stroke-width="11" stroke-linecap="round"/>${p > 0.4 ? `<path d="${arco}" pathLength="100" fill="none" stroke="${cor}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${p} 100"/>` : ""}${tick}<text x="60" y="53" text-anchor="middle" font-size="17" font-weight="800" fill="#1b2a22">${txt}</text></svg>`;
+}
+function detalheMeta(r) {
+  const prod = r.escopo === "cesta" ? ((mnCestas || []).find(c => c.Nome === r.cesta) || {}).Produtos : null;
+  const periodo = (r.ini && r.fim) ? `${dataBR(r.ini)} a ${dataBR(r.fim)}` : `${r.tipo.charAt(0).toUpperCase() + r.tipo.slice(1)} ${r.rotulo}`;
+  const desc = r.escopo === "cesta"
+    ? `Vendas dos produtos da cesta "${escMeta(r.cesta)}" lançadas por você em pedidos no período. Só contam os produtos listados abaixo.`
+    : "Soma de todos os pedidos que você lançou no período, de qualquer produto.";
+  const dif = r.realizado - r.esperado;
+  const ritmo = r.situacao === "futura" ? "" : (r.situacao === "batida" ? "" : (r.diasRestantes > 0 ? `<div class="mn-kv"><span>Em relação ao esperado hoje</span><b>${dif >= 0 ? formatarMoeda(dif) + " acima" : formatarMoeda(-dif) + " abaixo"}</b></div>` : ""));
+  return `<div class="mn-det">
+    <p class="mn-desc">${desc}</p>
+    <div class="mn-kv"><span>Período</span><b>${escMeta(periodo)}</b></div>
+    <div class="mn-kv"><span>Meta</span><b>${formatarMoeda(r.meta)}</b></div>
+    <div class="mn-kv"><span>Realizado</span><b>${formatarMoeda(r.realizado)}</b></div>
+    <div class="mn-kv"><span>Falta</span><b>${formatarMoeda(r.falta)}</b></div>
+    ${ritmo}
+    ${r.escopo === "cesta" ? `<div class="mn-prod-tit">Produtos da cesta${Array.isArray(prod) ? " (" + prod.length + ")" : ""}</div>${Array.isArray(prod) && prod.length ? `<div class="mn-prods">${prod.map(x => `<span>${escMeta(x)}</span>`).join("")}</div>` : '<p class="mn-desc">Lista de produtos indisponível no momento.</p>'}` : ""}
+  </div>`;
+}
+async function carregarPaginaMinhasMetas() {
+  const alvo = document.getElementById("mnLista");
+  alvo.innerHTML = '<div class="carregando-lista">Carregando...</div>';
   try {
-    const resp = await fetch(`${CONFIG.URL_AGENDA}?recurso=metas&acao=vigentes&representante=${encodeURIComponent(ehGestor() ? "" : sessao.nome)}`, { headers: cabecalhosAutenticados() });
+    const [resp, respC] = await Promise.all([
+      fetch(`${CONFIG.URL_AGENDA}?recurso=metas&acao=vigentes&representante=${encodeURIComponent(sessao.nome)}`, { headers: cabecalhosAutenticados() }),
+      mnCestas ? Promise.resolve(null) : fetch(CONFIG.URL_CESTAS, { headers: cabecalhosAutenticados() }).catch(() => null)
+    ]);
     const dados = await resp.json().catch(() => ({}));
-    if (!resp.ok) { document.getElementById("areaMinhasMetas").classList.add("oculto"); return; }
-    // Gestor não tem meta própria: o cartão só aparece pra quem é representante
-    const lista = ehGestor() ? [] : (dados.metas || []);
-    renderListaProgressoMeta("areaMinhasMetas", "listaMinhasMetas", lista, false);
+    if (!resp.ok) throw new Error(dados.erro || "Não foi possível carregar suas metas.");
+    if (respC && respC.ok) { const dc = await respC.json().catch(() => ({})); mnCestas = dc.cestas || []; }
+    const lista = dados.metas || [];
+    if (!lista.length) { alvo.innerHTML = '<div class="card" style="padding:16px;text-align:center;color:#4F5B54;">Você ainda não tem meta neste período. Fale com o gestor.</div>'; return; }
+    window._mnLista = lista;
+    alvo.innerHTML = lista.map((r, i) => {
+      const sit = SITUACAO_META[r.situacao] || SITUACAO_META.atrasada;
+      const titulo = (r.escopo === "cesta" ? "Cesta: " + r.cesta : "Meta de vendas") + " · " + r.tipo.charAt(0).toUpperCase() + r.tipo.slice(1);
+      const dif = r.realizado - r.esperado;
+      const linha = r.situacao === "futura" ? "Período ainda não começou" : (r.situacao === "batida" ? (r.realizado > r.meta ? "Superou em <b>" + formatarMoeda(r.realizado - r.meta) + "</b>" : "Meta atingida") : (r.diasRestantes > 0 ? (dif >= 0 ? "<b>" + formatarMoeda(dif) + "</b> acima do esperado" : "<b>" + formatarMoeda(-dif) + "</b> abaixo do esperado") : "Fechou com " + formatarMoeda(r.realizado)));
+      return `<div class="mn-card" data-i="${i}" style="--cm:${r.situacao === "batida" ? "#2f8f4e" : r.situacao === "no_ritmo" ? "#c99a1f" : r.situacao === "futura" ? "#9aa5ab" : "#c0392b"};"><button type="button" class="mn-topo" aria-expanded="false">
+        <div class="mn-g">${gaugeMeta(r)}</div>
+        <div class="mn-info"><div class="mn-tit">${escMeta(titulo)}</div><div class="mn-sub">${escMeta(r.rotulo)}</div><div class="mn-val"><b>${formatarMoeda(r.realizado)}</b> de ${formatarMoeda(r.meta)}</div><div class="mn-linha">${linha}</div></div>
+        <span class="mn-pill">${sit.txt}</span><svg class="mn-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button><div class="mn-corpo oculto"></div></div>`;
+    }).join("") + '<p class="mn-dica">Toque em uma meta para ver a descrição e os produtos. A marca preta no velocímetro mostra onde você deveria estar hoje.</p>';
   } catch (e) {
-    document.getElementById("areaMinhasMetas").classList.add("oculto");
+    alvo.innerHTML = `<div class="card" style="padding:16px;color:#a3231a;">${escMeta(e.message)}</div>`;
   }
 }
+document.getElementById("mnVoltar").addEventListener("click", () => { mostrarPagina("inicio"); carregarDashboard(); });
+document.getElementById("mnLista").addEventListener("click", (e) => {
+  const topo = e.target.closest(".mn-topo"); if (!topo) return;
+  const card = topo.closest(".mn-card"), corpo = card.querySelector(".mn-corpo");
+  const abrir = corpo.classList.contains("oculto");
+  if (abrir && !corpo.innerHTML) corpo.innerHTML = detalheMeta(window._mnLista[Number(card.dataset.i)]);
+  corpo.classList.toggle("oculto", !abrir); card.classList.toggle("ab", abrir); topo.setAttribute("aria-expanded", abrir ? "true" : "false");
+});
 
 // Relatórios: metas vigentes (gestor vê todos os representantes; ou o filtrado)
 async function carregarMetasRelatorio(representante) {

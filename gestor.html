@@ -219,6 +219,23 @@
   .dsp-filtro{display:inline-flex;margin-bottom:14px;}
   .dsp-layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start;}
   @media (max-width:980px){.dsp-layout{grid-template-columns:1fr;}.abas{padding:0 12px;overflow-x:auto;}#despesasPainel{padding:14px 12px 30px;}}
+  .pf{margin-bottom:8px;border:1px solid var(--borda);border-radius:12px;background:#fff;overflow:hidden;}
+  .pf.ab{border-color:var(--marca);}
+  .pf-cab{display:flex;align-items:center;gap:8px;width:100%;border:none;background:transparent;padding:11px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--texto);}
+  .pf-cab:hover{background:var(--acao-fundo);}
+  .pf-ico{color:var(--marca);flex:none;}
+  .pf-seta{flex:none;color:var(--suave);transition:transform .15s;}
+  .ab > .pf-cab .pf-seta{transform:rotate(90deg);}
+  .pf-nome{font-weight:800;font-size:14px;}
+  .pf-qtd{font-size:11px;font-weight:800;background:#edf1f5;color:var(--suave);border-radius:999px;padding:1px 8px;}
+  .pf-pend{font-size:11px;font-weight:800;background:#fdf1d8;color:#8a5a00;border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .pf-soma{margin-left:auto;font-size:12px;font-weight:700;color:var(--suave);white-space:nowrap;}
+  .pf-corpo{padding:0 10px 8px 22px;border-top:1px solid var(--borda);}
+  .pf-sub{margin-top:6px;border-left:2px solid #dfe7e2;padding-left:6px;}
+  .pf-cab-sub{padding:7px 8px;border-radius:8px;}
+  .pf-cab-sub .pf-nome{font-size:13px;}
+  .pf-itens{padding:4px 0 0 4px;}
+  .pf-itens .dsp-item{margin-bottom:6px;padding:9px 10px;}
   .dsp-item{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--borda);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff;}
   .dsp-item:hover{border-color:var(--acao);background:var(--acao-fundo);}
   .dsp-item.sel{border-color:var(--marca);box-shadow:0 0 0 2px rgba(31,77,46,.18);background:var(--acao-fundo);}
@@ -1225,7 +1242,7 @@ document.addEventListener("keydown", e => {
    Cálculo e regras ficam no servidor (api/_lib/rdv.js); aqui só tela.
    ========================================================================= */
 const URL_RDV = "/api/agenda?recurso=rdv";
-let dspItens = [], dspFiltro = "abertas", dspSel = null, dspOcupado = false;
+let dspItens = [], dspFiltro = "abertas", dspSel = null, dspOcupado = false, dspPastas = {};
 let dspFCons = "", dspFSemana = "", dspFTipo = "";
 const moeda2 = v => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 function numBR(v) { let s = String(v == null ? "" : v).trim(); s = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s; const n = Number(s); return isFinite(n) ? n : 0; }
@@ -1310,13 +1327,35 @@ function desenharListaDesp() {
   $("dspFLimpar").classList.toggle("oculto", !filtrando);
   const somaLista = lista.reduce((t, l) => t + (Number(l.valor_promotor) || 0), 0);
   $("dspResumoLista").textContent = lista.length ? `${lista.length} solicitaç${lista.length === 1 ? "ão" : "ões"} · ${moeda2(somaLista)}` : "";
-  $("dspLista").innerHTML = lista.length ? lista.map(l => {
+  if (!lista.length) { $("dspLista").innerHTML = `<div class="vazio">${filtrando ? "Nenhuma solicitação com esses filtros." : "Nada por aqui."}</div>`; return; }
+  // Pastas: consultor > CI / RDV. Abre sozinha a pasta que tem algo para aprovar (ou a do item aberto); o gestor pode abrir/fechar à mão.
+  const pend = l => l.status === "pendente" || l.status === "erro_kanban";
+  const porCons = new Map();
+  lista.forEach(l => { if (!porCons.has(l.promotor)) porCons.set(l.promotor, { CI: [], RDV: [] }); porCons.get(l.promotor)[l.tipo === "RDV" ? "RDV" : "CI"].push(l); });
+  const aberta = (chave, padrao) => (chave in dspPastas ? dspPastas[chave] : padrao);
+  const ico = '<svg class="pf-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  const seta = '<svg class="pf-seta" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const item = l => {
     const [c, t] = stDesp(l);
-    const titulo = l.tipo === "RDV" ? `RDV · ${dataBR(l.periodo_ini)} a ${dataBR(l.periodo_fim)}` : "CI";
-    return `<div class="dsp-item ${dspSel === l.id ? "sel" : ""}" data-id="${l.id}"><div><b>${esc(l.promotor)}</b><small>${esc(titulo)}</small><br><span class="st ${c}">${t}</span></div><div class="v">${moeda2(l.valor_promotor)}</div></div>`;
-  }).join("") : `<div class="vazio">${filtrando ? "Nenhuma solicitação com esses filtros." : "Nada por aqui."}</div>`;
+    const titulo = l.tipo === "RDV" ? `Semana ${dataBR(l.periodo_ini)} a ${dataBR(l.periodo_fim)}` : `CI criada em ${dataBR(String(l.criado_em || "").slice(0, 10))}`;
+    return `<div class="dsp-item ${dspSel === l.id ? "sel" : ""}" data-id="${l.id}"><div><b>${esc(titulo)}</b><span class="st ${c}">${t}</span></div><div class="v">${moeda2(l.valor_promotor)}</div></div>`;
+  };
+  $("dspLista").innerHTML = [...porCons.entries()].sort((x, y) => x[0].localeCompare(y[0], "pt-BR")).map(([nome, g]) => {
+    const todos = [...g.CI, ...g.RDV], nPend = todos.filter(pend).length, soma = todos.reduce((t, l) => t + (Number(l.valor_promotor) || 0), 0);
+    const kC = "c|" + nome, abertaC = aberta(kC, nPend > 0 || todos.some(l => l.id === dspSel));
+    const subs = ["CI", "RDV"].map(tp => {
+      const arr = g[tp]; if (!arr.length) return "";
+      const k = kC + "|" + tp, ab = aberta(k, true), np = arr.filter(pend).length;
+      return `<div class="pf-sub ${ab ? "ab" : ""}"><button type="button" class="pf-cab pf-cab-sub" data-pasta="${esc(k)}" data-aberta="${ab ? 1 : 0}">${seta}${ico}<span class="pf-nome">${tp}</span><span class="pf-qtd">${arr.length}</span>${np ? `<span class="pf-pend">${np} p/ aprovar</span>` : ""}</button>${ab ? `<div class="pf-itens">${arr.map(item).join("")}</div>` : ""}</div>`;
+    }).join("");
+    return `<div class="pf ${abertaC ? "ab" : ""}"><button type="button" class="pf-cab" data-pasta="${esc(kC)}" data-aberta="${abertaC ? 1 : 0}">${seta}${ico}<span class="pf-nome">${esc(nome)}</span><span class="pf-qtd">${todos.length}</span>${nPend ? `<span class="pf-pend">${nPend} p/ aprovar</span>` : ""}<span class="pf-soma">${moeda2(soma)}</span></button>${abertaC ? `<div class="pf-corpo">${subs}</div>` : ""}</div>`;
+  }).join("");
 }
-document.getElementById("dspLista").addEventListener("click", e => { const it = e.target.closest(".dsp-item"); if (it) abrirDetalheDesp(Number(it.dataset.id)); });
+document.getElementById("dspLista").addEventListener("click", e => {
+  const pf = e.target.closest("[data-pasta]");
+  if (pf) { dspPastas[pf.dataset.pasta] = pf.dataset.aberta !== "1"; desenharListaDesp(); return; }
+  const it = e.target.closest(".dsp-item"); if (it) abrirDetalheDesp(Number(it.dataset.id));
+});
 
 // Reduz a foto (lado maior 1600 px, JPEG) antes de enviar.
 function reduzirFoto(file) {
