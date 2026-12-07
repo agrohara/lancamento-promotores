@@ -272,6 +272,25 @@ async function demandaDaSemana(supabase, nomePromotor, semana) {
   return cent((data || []).reduce((t, l) => t + (Number(l.valor_total) || 0), 0));
 }
 // Acrescenta ao detalhe de um RDV: custo, demanda (a salva pelo gestor ou a calculada) e o percentual.
+/* Código de identificação da CI: FF0037-26 (sequência + ano com 2 dígitos). A sequência recomeça a cada ano; o primeiro de 2026 é o 0037. */
+const CI_PRIMEIRO_2026 = 37;
+async function proximoCodigoCi(supabase) {
+  const ano = String(new Date(Date.now() - 3 * 3600000).getUTCFullYear()).slice(2);
+  const { data } = await supabase.from("solicitacoes_despesa").select("dados").eq("tipo", "CI").order("id", { ascending: false }).limit(1000);
+  let max = ano === "26" ? CI_PRIMEIRO_2026 - 1 : 0;
+  (data || []).forEach(r => { const m = /^FF(\d{4,})-(\d{2})$/.exec(String((r.dados && r.dados.codigoCi) || "")); if (m && m[2] === ano) max = Math.max(max, Number(m[1])); });
+  return `FF${String(max + 1).padStart(4, "0")}-${ano}`;
+}
+// Dá o código à CI que ainda não tem (ao lançar, ao criar pelo gestor ou, para as antigas, quando o gestor abre) e já o põe no campo "Nº da CI".
+async function garantirCodigoCi(supabase, sol) {
+  if (!sol || sol.tipo !== "CI" || (sol.dados && sol.dados.codigoCi) || !["pendente", "erro_kanban"].includes(sol.status)) return sol;
+  const codigo = await proximoCodigoCi(supabase);
+  const gestor = { ...(sol.gestor || {}) }; if (!gestor.numero) gestor.numero = codigo;
+  const { data, error } = await supabase.from("solicitacoes_despesa").update({ dados: { ...(sol.dados || {}), codigoCi: codigo }, gestor }).eq("id", sol.id).select().single();
+  if (error) throw error;
+  return data;
+}
+
 async function anexarDemanda(supabase, l, det) {
   if (l.tipo !== "RDV" || !det.totais) return det;
   let demanda = l.gestor && l.gestor.demanda != null ? Number(l.gestor.demanda) : null;
@@ -607,7 +626,8 @@ async function tratarRdv(req, res, ctx) {
         if (error) throw error;
         if (!data) { res.status(404).json({ erro: "Solicitação não encontrada." }); return; }
         if (data.promotor_login !== loginUsuario && (!ehGestor || data.status === "rascunho")) { res.status(403).json({ erro: "Sem permissão." }); return; }
-        res.status(200).json(await anexarDemanda(supabase, data, detalheLinha(data)));
+        const comCodigo = ehGestor ? await garantirCodigoCi(supabase, data) : data;
+        res.status(200).json(await anexarDemanda(supabase, comCodigo, detalheLinha(comCodigo)));
         return;
       }
       let consulta = supabase.from("solicitacoes_despesa").select("*").order("criado_em", { ascending: false }).limit(150);
@@ -656,8 +676,10 @@ async function tratarRdv(req, res, ctx) {
         // Reenvio depois de recusa/reprovação: mantém o que o gestor já tinha preenchido (classificação, descrição, datas, nº),
         // menos o valor, que deixa de valer se o consultor o mudou.
         if (atual.gestor) { const gg = { ...atual.gestor }; if (Number(atual.valor_promotor) !== Number(valorPromotor)) delete gg.valor; base.gestor = gg; }
-        const { data, error } = await supabase.from("solicitacoes_despesa").update(base).eq("id", atual.id).select().single();
+        if (tipo === "CI" && atual.dados && atual.dados.codigoCi) dados.codigoCi = atual.dados.codigoCi;
+        let { data, error } = await supabase.from("solicitacoes_despesa").update(base).eq("id", atual.id).select().single();
         if (error) throw error;
+        data = await garantirCodigoCi(supabase, data);
         if (atual.status !== "pendente") await avisarNovaSolicitacao(supabase, data, loginUsuario); // rascunho/recusada -> pendente
         res.status(200).json({ ...detalheLinha(data), ...(bloqueio ? { bloqueio } : {}) });
         return;
@@ -667,9 +689,10 @@ async function tratarRdv(req, res, ctx) {
         if (e2) throw e2;
         if (dup && dup.length) { res.status(409).json({ erro: "Já existe um RDV desta semana. Abra-o na lista para continuar.", id: dup[0].id }); return; }
       }
-      const { data, error } = await supabase.from("solicitacoes_despesa")
+      let { data, error } = await supabase.from("solicitacoes_despesa")
         .insert({ ...base, promotor_login: loginUsuario, promotor_nome: nomeUsuario, criado_em: new Date().toISOString() }).select().single();
       if (error) throw error;
+      data = await garantirCodigoCi(supabase, data);
       await avisarNovaSolicitacao(supabase, data, loginUsuario);
       res.status(201).json({ ...detalheLinha(data), ...(bloqueio ? { bloqueio } : {}) });
       return;
@@ -747,6 +770,67 @@ async function tratarRdv(req, res, ctx) {
       return;
     }
 
+    // Gestor corrige VALORES das notas do RDV (erro de digitação), KM inicial da semana e KM do hodômetro final.
+    if (acao === "ajustar_valores") {
+      const { data: sol, error: eV } = await supabase.from("solicitacoes_despesa").select("*").eq("id", Number(b.id)).maybeSingle();
+      if (eV) throw eV;
+      if (!sol || sol.tipo !== "RDV") { res.status(404).json({ erro: "RDV não encontrado." }); return; }
+      if (!["pendente", "erro_kanban"].includes(sol.status)) { res.status(409).json({ erro: "Só dá para ajustar valores antes da aprovação." }); return; }
+      const d0 = sol.dados;
+      const CAMPOS = { hotel: "hotel", almoco: "almoço", cafe: "café", jantar: "jantar", aviso: "aviso prévio / outros" };
+      const porData = {};
+      (Array.isArray(b.dias) ? b.dias : []).forEach(x => { if (x && x.data) porData[String(x.data).slice(0, 10)] = x; });
+      const entrada = d0.dias.map(x => {
+        const aj = porData[x.data] || {};
+        const o = { ...x, kmFim: x.kmFimInformado, kmIniManual: x.kmIniManual };
+        Object.keys(CAMPOS).forEach(c => { if (aj[c] !== undefined && aj[c] !== "") o[c] = aj[c]; else if (aj[c] === "") o[c] = 0; });
+        return o;
+      });
+      const kmInicialNovo = b.kmInicial !== undefined && b.kmInicial !== "" ? b.kmInicial : d0.kmInicial;
+      const hodNovo = b.kmFinalHodometro !== undefined && b.kmFinalHodometro !== "" ? b.kmFinalHodometro : d0.kmFinalHodometro;
+      const novo = normalizarRdv({ ...d0, kmInicial: kmInicialNovo, dias: entrada, kmFinalHodometro: hodNovo }, true);
+      novo.fotoHodometroIni = d0.fotoHodometroIni; novo.fotoHodometroFim = d0.fotoHodometroFim;
+      const rs = (v) => "R$ " + Number(v || 0).toFixed(2).replace(".", ",");
+      const mud = [];
+      d0.dias.forEach((x, i) => Object.keys(CAMPOS).forEach(c => { if (Number(x[c] || 0) !== Number(novo.dias[i][c] || 0)) mud.push(`${DIAS_SEMANA[i].toLowerCase()} ${CAMPOS[c]} ${rs(x[c])} → ${rs(novo.dias[i][c])}`); }));
+      if (Number(d0.kmInicial) !== Number(novo.kmInicial)) mud.push(`KM inicial da semana ${d0.kmInicial} → ${novo.kmInicial}`);
+      if (Number(d0.kmFinalHodometro || 0) !== Number(novo.kmFinalHodometro || 0)) mud.push(`hodômetro final ${d0.kmFinalHodometro || "-"} → ${novo.kmFinalHodometro || "-"}`);
+      if (!mud.length) { res.status(200).json(await anexarDemanda(supabase, sol, detalheLinha(sol))); return; }
+      novo.ajustesGestor = [...(Array.isArray(d0.ajustesGestor) ? d0.ajustesGestor : []), { por: nomeUsuario, em: new Date().toISOString(), mudancas: mud }].slice(-20);
+      let valorNovo = 0; try { valorNovo = totaisRdv(novo).total; } catch (e) { valorNovo = sol.valor_promotor; }
+      const gNovo = sol.gestor ? { ...sol.gestor } : null; if (gNovo) delete gNovo.valor; // o total mudou: o valor digitado antes deixa de valer
+      const { data, error } = await supabase.from("solicitacoes_despesa").update({ dados: novo, valor_promotor: valorNovo, gestor: gNovo, atualizado_em: new Date().toISOString() }).eq("id", sol.id).select().single();
+      if (error) throw error;
+      res.status(200).json(await anexarDemanda(supabase, data, detalheLinha(data)));
+      return;
+    }
+
+    // Gestor anexa foto no RDV: nota de um dia (alvo "dia", dia 0-5) ou hodômetro (alvo "hodIni" / "hodFim", substitui a atual).
+    if (acao === "adicionar_foto_rdv") {
+      const novas = urlsDoStorage(b.urls, 4);
+      if (!novas.length) { res.status(400).json({ erro: "Foto inválida." }); return; }
+      const { data: sol, error: eP } = await supabase.from("solicitacoes_despesa").select("*").eq("id", Number(b.id)).maybeSingle();
+      if (eP) throw eP;
+      if (!sol || sol.tipo !== "RDV") { res.status(404).json({ erro: "RDV não encontrado." }); return; }
+      if (!["pendente", "erro_kanban"].includes(sol.status)) { res.status(409).json({ erro: "Só dá para adicionar fotos antes da aprovação." }); return; }
+      const dd = JSON.parse(JSON.stringify(sol.dados || {}));
+      let onde = "";
+      if (b.alvo === "hodIni") { dd.fotoHodometroIni = novas[0]; onde = "hodômetro inicial"; }
+      else if (b.alvo === "hodFim") { dd.fotoHodometroFim = novas[0]; onde = "hodômetro final"; }
+      else if (b.alvo === "dia") {
+        const i = Number(b.dia);
+        if (!(i >= 0 && i < (dd.dias || []).length)) { res.status(400).json({ erro: "Dia inválido." }); return; }
+        const at = Array.isArray(dd.dias[i].fotos) ? dd.dias[i].fotos : [];
+        dd.dias[i].fotos = [...at, ...novas.filter(u => !at.includes(u))].slice(0, 8);
+        onde = "nota de " + DIAS_SEMANA[i].toLowerCase();
+      } else { res.status(400).json({ erro: "Destino da foto inválido." }); return; }
+      dd.ajustesGestor = [...(Array.isArray(dd.ajustesGestor) ? dd.ajustesGestor : []), { por: nomeUsuario, em: new Date().toISOString(), mudancas: ["Adicionou foto: " + onde] }].slice(-20);
+      const { data, error } = await supabase.from("solicitacoes_despesa").update({ dados: dd, atualizado_em: new Date().toISOString() }).eq("id", sol.id).select().single();
+      if (error) throw error;
+      res.status(200).json(await anexarDemanda(supabase, data, detalheLinha(data)));
+      return;
+    }
+
     // CI feita direto pelo gestor: nasce "pendente", sem validação de obrigatórios (ele preenche tudo na tela de aprovação).
     if (acao === "criar_ci") {
       const novo = normalizarCi({ consultor: String(b.consultor || "").slice(0, 120), centroCusto: "PECUÁRIA" }, true, nomeUsuario);
@@ -754,7 +838,7 @@ async function tratarRdv(req, res, ctx) {
       const { data, error } = await supabase.from("solicitacoes_despesa")
         .insert({ tipo: "CI", dados: novo, periodo_ini: null, periodo_fim: null, valor_promotor: 0, status: "pendente", motivo_recusa: null, promotor_login: loginUsuario, promotor_nome: nomeUsuario, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }).select().single();
       if (error) throw error;
-      res.status(201).json(detalheLinha(data));
+      res.status(201).json(detalheLinha(await garantirCodigoCi(supabase, data)));
       return;
     }
 
@@ -790,6 +874,7 @@ async function tratarRdv(req, res, ctx) {
       const e1 = (b.dados && b.dados.entrega) || {};
       const mescla = { ...d0, ...(b.dados || {}), entrega: { ...e0, ...e1 }, anexos: d0.anexos, fotos: d0.fotos };
       const novo = normalizarCi(mescla, true, null); // permissivo: o gestor pode ajustar tudo
+      if (d0.codigoCi) novo.codigoCi = d0.codigoCi; if (d0.criadaPeloGestor) novo.criadaPeloGestor = true;
       if (!(novo.valor > 0)) falha("Informe um valor maior que zero.");
       const mud = [];
       const rot = { acao: "ação", execucao: "data da execução", consultor: "consultor", nomeFantasia: "nome fantasia", cidadeLoja: "cidade da loja", para: "destinatário", brinde: "brinde", cliente: "cliente", periodoIni: "início da campanha", periodoFim: "fim da campanha", tipoAcordo: "tipo de acordo", titular: "titular do cartão", cpfCnpj: "CPF/CNPJ", valor: "valor", observacao: "observação", centroCusto: "centro de custo" };
@@ -902,7 +987,7 @@ async function tratarRdv(req, res, ctx) {
         emissao: dataIso(b.emissao !== undefined ? b.emissao : anterior.emissao, "a Data de Emissão", true),
         vencimento: dataIso(b.vencimento !== undefined ? b.vencimento : anterior.vencimento, "a Data de Vencimento", true),
         valor: cent(numero(b.valor !== undefined ? b.valor : anterior.valor, "o valor", { min: 0.01, obrigatorio: true, max: 1e7 })),
-        numero: txt(b.numero !== undefined ? b.numero : anterior.numero, 30),
+        numero: txt(b.numero !== undefined ? b.numero : anterior.numero, 30) || (sol.tipo === "CI" && sol.dados && sol.dados.codigoCi) || "",
         aprovador: nomeUsuario
       };
       if (sol.tipo === "RDV") {
