@@ -30,6 +30,7 @@
 // GET  /api/agenda?recurso=gestor&de=&ate=...  -> Visão gerencial (ver api/_lib/gestor.js)
 // ANY  /api/agenda?recurso=rdv...               -> Despesas RDV/CI + Kanban (ver api/_lib/rdv.js)
 // ANY  /api/agenda?recurso=push...              -> Avisos no celular do gestor (ver api/_lib/push.js)
+// ANY  /api/agenda?recurso=portal_vet...       -> Números dos vendedores vet do Portal (ver api/_lib/portal_vet.js)
 // ANY  /api/agenda?recurso=metas...             -> Metas por representante/período/ano + cestas (ver api/_lib/metas_rep.js)
 // ANY  /api/agenda?recurso=calendario...       -> Calendário Sanitário (ver api/_lib/calendario.js)
 //
@@ -57,6 +58,7 @@ const { tratarRdv } = require("./_lib/rdv");
 const { tratarPush } = require("./_lib/push");
 const { rodarLembretes } = require("./_lib/lembrete_rdv");
 const { tratarMetasRep } = require("./_lib/metas_rep");
+const { tratarPortalVet } = require("./_lib/portal_vet");
 
 const CARGOS_GESTAO = ["gerente", "desenvolvedor"];
 const TIPOS_CLIENTE_VALIDOS = ["revenda", "propriedade"];
@@ -148,6 +150,12 @@ module.exports = async function handler(req, res) {
   // Avisos no celular do gestor (Web Push) — só gestor. Ver api/_lib/push.js e sql_push.sql.
   if (req.query && req.query.recurso === "push") {
     await tratarPush(req, res, { usuario, ehGestor, supabase });
+    return;
+  }
+
+  // Números dos vendedores vet vindos do Portal Agro Hara (ver api/_lib/portal_vet.js e sql_portal_vet.sql).
+  if (req.query && req.query.recurso === "portal_vet") {
+    await tratarPortalVet(req, res, { usuario, ehGestor, supabase });
     return;
   }
 
