@@ -163,6 +163,15 @@
   .mn-prod-tit{font-size:12px;font-weight:800;color:var(--marca);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em;}
   .mn-prods{display:flex;flex-wrap:wrap;gap:6px;} .mn-prods span{font-size:12px;background:#fff;border:1px solid #dfe7e2;border-radius:8px;padding:4px 8px;}
   .mn-dica{font-size:11.5px;color:#7a887f;margin:8px 2px 0;}
+  .acao-rapida[data-acao=vendedoresPortal]{--cor-acao:var(--marca);}
+  .vd-tot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px 0;}
+  .vd-tot b{font-size:17px;color:#1b2a22;} .vd-tot span{font-size:11.5px;color:#6b7a72;}
+  .vd-var{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .vd-var.up{color:#2f8f4e;background:#e7f4ec;} .vd-var.dn{color:#c0392b;background:#fbeae8;} .vd-var.eq{color:#6b7a72;background:#eef1ef;}
+  .vd-meta{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed #e3e9e5;}
+  .vd-meta .mn-gauge{width:84px;}
+  .vd-ref{font-size:12px;color:#6b7a72;margin:2px 0 10px;}
+
   .cartao-claro{background:var(--azul-petroleo);}
   .cartao-preto{background:var(--preto-card);}
   .cartao-ambar{background:var(--ambar);}
@@ -936,6 +945,7 @@
       <div id="areaMinhasMetas" class="oculto"><div id="listaMinhasMetas"></div></div>
       <div class="grid-acoes" id="gradeMinhasMetas">
         <button class="acao-rapida acao-unica oculto" id="acaoMinhasMetas" data-acao="minhasMetas" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5"/></svg></span>Ver minhas metas</button>
+        <button class="acao-rapida acao-unica oculto" id="acaoVendedoresPortal" data-acao="vendedoresPortal" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="7" width="3" height="11"/><rect x="16" y="3" width="3" height="15"/></svg></span>Números dos vendedores</button>
       </div>
       <h3 class="subtitulo-secao">Registrar</h3>
       <div class="grid-acoes">
@@ -960,6 +970,13 @@
 
     <!-- FAZENDAS -->
     <!-- MINHAS METAS (consultor) -->
+    <!-- NÚMEROS DOS VENDEDORES (vindos do Portal) -->
+    <section id="pagVendedoresPortal" class="pagina oculto">
+      <button type="button" class="mn-voltar" id="vdVoltar">&#8249; Início</button>
+      <h2 class="titulo-pagina">Números dos vendedores</h2>
+      <div id="vdLista"><div class="carregando-lista">Carregando...</div></div>
+    </section>
+
     <section id="pagMinhasMetas" class="pagina oculto">
       <button type="button" class="mn-voltar" id="mnVoltar">&#8249; Início</button>
       <h2 class="titulo-pagina">Minhas metas</h2>
@@ -2635,6 +2652,7 @@ function iniciarApp() {
     : "Como Consultor de Pecuária, você vê e lança dados só da sua própria carteira. O catálogo de produtos é somente leitura.";
   document.getElementById("acaoMetas").classList.toggle("oculto", !ehGestor());
   document.getElementById("acaoMinhasMetas").classList.toggle("oculto", ehGestor());
+  document.getElementById("acaoVendedoresPortal").classList.toggle("oculto", ehGestor());
   document.getElementById("acaoGestorDesktop").classList.remove("oculto");
   document.getElementById("rotuloAcaoGestor").textContent = ehGestor() ? "Visão gerencial" : "Minha análise";
   ajustarGradeAcoes();
@@ -2739,6 +2757,9 @@ document.querySelectorAll(".acao-rapida").forEach(btn => {
       carregarRelatorios();
     } else if (acao === "calendario") {
       abrirCalendario();
+    } else if (acao === "vendedoresPortal") {
+      mostrarPagina("vendedoresPortal");
+      carregarVendedoresPortal();
     } else if (acao === "minhasMetas") {
       mostrarPagina("minhasMetas");
       carregarPaginaMinhasMetas();
@@ -6342,6 +6363,53 @@ document.getElementById("mnLista").addEventListener("click", (e) => {
   const card = topo.closest(".mn-card"), corpo = card.querySelector(".mn-corpo");
   const abrir = corpo.classList.contains("oculto");
   if (abrir && !corpo.innerHTML) corpo.innerHTML = detalheMeta(window._mnLista[Number(card.dataset.i)]);
+  corpo.classList.toggle("oculto", !abrir); card.classList.toggle("ab", abrir); topo.setAttribute("aria-expanded", abrir ? "true" : "false");
+});
+
+/* ---------- Números dos vendedores (Portal Agro Hara): faturamento do mês + metas por cesta de cada vendedor vinculado ---------- */
+async function carregarVendedoresPortal() {
+  const alvo = document.getElementById("vdLista");
+  alvo.innerHTML = '<div class="carregando-lista">Carregando... (a primeira consulta do dia pode levar alguns segundos)</div>';
+  try {
+    const resp = await fetch(`${CONFIG.URL_AGENDA}?recurso=portal_vet&acao=vendedores`, { headers: cabecalhosAutenticados() });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(d.erro || "Não foi possível carregar os números dos vendedores.");
+    if (d.semVinculo || !(d.vendedores || []).length) { alvo.innerHTML = '<div class="card" style="padding:16px;text-align:center;color:#4F5B54;">Nenhum vendedor vinculado a você ainda. Peça ao gestor para vincular.</div>'; return; }
+    window._vdLista = d.vendedores;
+    const mesRef = d.referencia ? dataBR(d.referencia) : "";
+    alvo.innerHTML = `<p class="vd-ref">Posição até ${escMeta(mesRef)} · mês atual comparado ao mesmo período do ano passado. Dados do Portal, atualizados todo dia de manhã.</p>` + d.vendedores.map((v, i) => {
+      const pior = (v.metas || []).some(m => m.situacao === "atrasada") ? "#c0392b" : ((v.metas || []).some(m => m.situacao === "no_ritmo") ? "#c99a1f" : "#2f8f4e");
+      const var_ = v.variacao == null ? "" : `<span class="vd-var ${v.variacao > 0.5 ? "up" : (v.variacao < -0.5 ? "dn" : "eq")}">${v.variacao > 0 ? "+" : ""}${v.variacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs ano passado</span>`;
+      const resumo = (v.metas || []).length ? `${v.metas.filter(m => m.situacao === "batida").length} de ${v.metas.length} metas batidas` : "Sem meta vigente";
+      return `<div class="mn-card" data-i="${i}" style="--cm:${pior};"><button type="button" class="mn-topo" style="grid-template-columns:1fr;grid-template-areas:'info';padding-bottom:12px;" aria-expanded="false">
+        <div class="mn-info"><div class="mn-tit" style="font-size:14px;">${escMeta(v.representante)}</div><div class="mn-sub">${escMeta(v.segmento)} · cód. ${v.cod_rep}</div>
+        <div class="vd-tot" style="padding:6px 0 0;"><b>${formatarMoeda(v.faturamento_mes)}</b>${var_}</div><div class="mn-linha">Faturamento no mês · ${escMeta(resumo)}</div></div>
+        <svg class="mn-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button><div class="mn-corpo oculto"></div></div>`;
+    }).join("");
+  } catch (e) {
+    alvo.innerHTML = `<div class="card" style="padding:16px;color:#a3231a;">${escMeta(e.message)}</div>`;
+  }
+}
+function corpoVendedorPortal(v) {
+  const fmtV = (m, x) => m.tipo === "quantidade" ? x.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + " un" : formatarMoeda(x);
+  const linhas = `<div class="mn-kv"><span>Faturamento no mês</span><b>${formatarMoeda(v.faturamento_mes)}</b></div>
+    <div class="mn-kv"><span>Mesmo período do ano passado</span><b>${formatarMoeda(v.faturamento_mes_ano_anterior)}</b></div>
+    <div class="mn-kv"><span>Clientes que compraram no mês</span><b>${v.clientes_mes}</b></div>`;
+  const metas = (v.metas || []).map(m => {
+    const sit = SITUACAO_META[m.situacao] || SITUACAO_META.atrasada;
+    const dif = m.realizado - m.esperado;
+    const l = m.situacao === "futura" ? "Período ainda não começou" : (m.situacao === "batida" ? "Meta atingida" : (m.diasRestantes > 0 ? (dif >= 0 ? "<b>" + fmtV(m, dif) + "</b> acima do esperado" : "<b>" + fmtV(m, -dif) + "</b> abaixo do esperado") : "Fechou com " + fmtV(m, m.realizado)));
+    return `<div class="vd-meta"><div>${gaugeMeta(m)}</div><div><div class="mn-tit">${escMeta(m.cesta)} <span class="mn-pill" style="position:static;color:#26332c;">${sit.txt}</span></div><div class="mn-sub">${escMeta(m.rotulo)}</div><div class="mn-val"><b>${fmtV(m, m.realizado)}</b> de ${fmtV(m, m.meta)}</div><div class="mn-linha">${l}</div></div></div>`;
+  }).join("");
+  return `<div class="mn-det">${linhas}${metas ? `<div class="mn-prod-tit">Metas vigentes</div>${metas}` : '<p class="mn-desc">Este vendedor não tem meta vigente neste período.</p>'}</div>`;
+}
+document.getElementById("vdVoltar").addEventListener("click", () => { mostrarPagina("inicio"); carregarDashboard(); });
+document.getElementById("vdLista").addEventListener("click", (e) => {
+  const topo = e.target.closest(".mn-topo"); if (!topo) return;
+  const card = topo.closest(".mn-card"), corpo = card.querySelector(".mn-corpo");
+  const abrir = corpo.classList.contains("oculto");
+  if (abrir && !corpo.innerHTML) corpo.innerHTML = corpoVendedorPortal(window._vdLista[Number(card.dataset.i)]);
   corpo.classList.toggle("oculto", !abrir); card.classList.toggle("ab", abrir); topo.setAttribute("aria-expanded", abrir ? "true" : "false");
 });
 
