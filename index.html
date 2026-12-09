@@ -171,6 +171,7 @@
   .vd-meta{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed #e3e9e5;}
   .vd-meta .mn-gauge{width:84px;}
   .vd-ref{font-size:12px;color:#6b7a72;margin:2px 0 10px;}
+  .vd-per{display:flex;gap:6px;margin:4px 0 8px;} .vd-per button{flex:1;border:1px solid #cfd8d3;background:#fff;border-radius:999px;padding:8px 4px;font:inherit;font-size:13px;font-weight:700;color:#4a5a51;cursor:pointer;} .vd-per button.ativo{background:var(--marca);border-color:var(--marca);color:#fff;}
 
   .cartao-claro{background:var(--azul-petroleo);}
   .cartao-preto{background:var(--preto-card);}
@@ -974,6 +975,7 @@
     <section id="pagVendedoresPortal" class="pagina oculto">
       <button type="button" class="mn-voltar" id="vdVoltar">&#8249; Início</button>
       <h2 class="titulo-pagina">Números dos vendedores</h2>
+      <div class="vd-per" id="vdPeriodo" role="group" aria-label="Período"><button type="button" data-p="mes" class="ativo">Mês</button><button type="button" data-p="trimestre">Trimestre</button><button type="button" data-p="semestre">Semestre</button><button type="button" data-p="ano">Ano</button></div>
       <div id="vdLista"><div class="carregando-lista">Carregando...</div></div>
     </section>
 
@@ -6367,23 +6369,25 @@ document.getElementById("mnLista").addEventListener("click", (e) => {
 });
 
 /* ---------- Números dos vendedores (Portal Agro Hara): faturamento do mês + metas por cesta de cada vendedor vinculado ---------- */
+let vdPeriodo = "mes";
 async function carregarVendedoresPortal() {
   const alvo = document.getElementById("vdLista");
   alvo.innerHTML = '<div class="carregando-lista">Carregando... (a primeira consulta do dia pode levar alguns segundos)</div>';
   try {
-    const resp = await fetch(`${CONFIG.URL_AGENDA}?recurso=portal_vet&acao=vendedores`, { headers: cabecalhosAutenticados() });
+    const resp = await fetch(`${CONFIG.URL_AGENDA}?recurso=portal_vet&acao=vendedores&periodo=${vdPeriodo}`, { headers: cabecalhosAutenticados() });
     const d = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(d.erro || "Não foi possível carregar os números dos vendedores.");
     if (d.semVinculo || !(d.vendedores || []).length) { alvo.innerHTML = '<div class="card" style="padding:16px;text-align:center;color:#4F5B54;">Nenhum vendedor vinculado a você ainda. Peça ao gestor para vincular.</div>'; return; }
     window._vdLista = d.vendedores;
     const mesRef = d.referencia ? dataBR(d.referencia) : "";
-    alvo.innerHTML = `<p class="vd-ref">Posição até ${escMeta(mesRef)} · mês atual comparado ao mesmo período do ano passado. Dados do Portal, atualizados todo dia de manhã.</p>` + d.vendedores.map((v, i) => {
+    window._vdRotulo = d.rotuloPeriodo || "";
+    alvo.innerHTML = `<p class="vd-ref"><b>${escMeta(d.rotuloPeriodo || "")}</b> · de ${escMeta(dataBR(d.inicioPeriodo || d.referencia))} até ${escMeta(mesRef)}, comparado ao mesmo período do ano passado. Dados do Portal, atualizados todo dia de manhã.</p>` + d.vendedores.map((v, i) => {
       const pior = (v.metas || []).some(m => m.situacao === "atrasada") ? "#c0392b" : ((v.metas || []).some(m => m.situacao === "no_ritmo") ? "#c99a1f" : "#2f8f4e");
       const var_ = v.variacao == null ? "" : `<span class="vd-var ${v.variacao > 0.5 ? "up" : (v.variacao < -0.5 ? "dn" : "eq")}">${v.variacao > 0 ? "+" : ""}${v.variacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs ano passado</span>`;
       const resumo = (v.metas || []).length ? `${v.metas.filter(m => m.situacao === "batida").length} de ${v.metas.length} metas batidas` : "Sem meta vigente";
       return `<div class="mn-card" data-i="${i}" style="--cm:${pior};"><button type="button" class="mn-topo" style="grid-template-columns:1fr;grid-template-areas:'info';padding-bottom:12px;" aria-expanded="false">
         <div class="mn-info"><div class="mn-tit" style="font-size:14px;">${escMeta(v.representante)}</div><div class="mn-sub">${escMeta(v.segmento)} · cód. ${v.cod_rep}</div>
-        <div class="vd-tot" style="padding:6px 0 0;"><b>${formatarMoeda(v.faturamento_mes)}</b>${var_}</div><div class="mn-linha">Faturamento no mês · ${escMeta(resumo)}</div></div>
+        <div class="vd-tot" style="padding:6px 0 0;"><b>${formatarMoeda(v.faturamento_mes)}</b>${var_}</div><div class="mn-linha">Faturamento ${escMeta(vdTxt())} · ${escMeta(resumo)}</div></div>
         <svg class="mn-seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button><div class="mn-corpo oculto"></div></div>`;
     }).join("");
@@ -6391,11 +6395,12 @@ async function carregarVendedoresPortal() {
     alvo.innerHTML = `<div class="card" style="padding:16px;color:#a3231a;">${escMeta(e.message)}</div>`;
   }
 }
+function vdTxt() { return { mes: "no mês", trimestre: "no trimestre", semestre: "no semestre", ano: "no ano" }[vdPeriodo] || "no período"; }
 function corpoVendedorPortal(v) {
   const fmtV = (m, x) => m.tipo === "quantidade" ? x.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + " un" : formatarMoeda(x);
-  const linhas = `<div class="mn-kv"><span>Faturamento no mês</span><b>${formatarMoeda(v.faturamento_mes)}</b></div>
+  const linhas = `<div class="mn-kv"><span>Faturamento ${vdTxt()}</span><b>${formatarMoeda(v.faturamento_mes)}</b></div>
     <div class="mn-kv"><span>Mesmo período do ano passado</span><b>${formatarMoeda(v.faturamento_mes_ano_anterior)}</b></div>
-    <div class="mn-kv"><span>Clientes que compraram no mês</span><b>${v.clientes_mes}</b></div>`;
+    <div class="mn-kv"><span>Clientes que compraram ${vdTxt()}</span><b>${v.clientes_mes}</b></div>`;
   const metas = (v.metas || []).map(m => {
     const sit = SITUACAO_META[m.situacao] || SITUACAO_META.atrasada;
     const dif = m.realizado - m.esperado;
@@ -6404,6 +6409,12 @@ function corpoVendedorPortal(v) {
   }).join("");
   return `<div class="mn-det">${linhas}${metas ? `<div class="mn-prod-tit">Metas vigentes</div>${metas}` : '<p class="mn-desc">Este vendedor não tem meta vigente neste período.</p>'}</div>`;
 }
+document.getElementById("vdPeriodo").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-p]"); if (!b || b.dataset.p === vdPeriodo) return;
+  vdPeriodo = b.dataset.p;
+  document.querySelectorAll("#vdPeriodo button").forEach(x => x.classList.toggle("ativo", x === b));
+  carregarVendedoresPortal();
+});
 document.getElementById("vdVoltar").addEventListener("click", () => { mostrarPagina("inicio"); carregarDashboard(); });
 document.getElementById("vdLista").addEventListener("click", (e) => {
   const topo = e.target.closest(".mn-topo"); if (!topo) return;

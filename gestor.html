@@ -777,8 +777,9 @@
     <div id="ptErro" class="aviso oculto" role="alert"></div>
     <div class="metas-ctrl">
       <div class="grupo"><label for="ptConsultor">Consultor</label><select id="ptConsultor" class="pt-sel"></select></div>
+      <div class="grupo"><label for="ptPeriodo">Período</label><select id="ptPeriodo" class="pt-sel"><option value="mes">Mês</option><option value="trimestre">Trimestre</option><option value="semestre">Semestre</option><option value="ano">Ano</option></select></div>
     </div>
-    <div class="tabela-wrap"><table class="mt-tab"><thead><tr><th>Vendedor</th><th class="t">Segmento</th><th class="num">Fat. no mês</th><th class="num">Ano passado</th><th class="num">Var.</th><th class="t">Metas</th></tr></thead><tbody id="ptCorpo"><tr><td colspan="6" class="vazio">Escolha um consultor.</td></tr></tbody></table></div>
+    <div class="tabela-wrap"><table class="mt-tab"><thead><tr><th>Vendedor</th><th class="t">Segmento</th><th class="num">Faturamento</th><th class="num">Mesmo período ano passado</th><th class="num">Var.</th><th class="t">Metas</th></tr></thead><tbody id="ptCorpo"><tr><td colspan="6" class="vazio">Escolha um consultor.</td></tr></tbody></table></div>
     <div class="secao"><span class="n">&#9881;</span><h2>Vínculo: quais vendedores o consultor acompanha</h2></div>
     <p style="font-size:13px;color:#5a6a61;margin:0 0 6px;">Marque os vendedores do Portal que o consultor selecionado acompanha no app. O consultor só enxerga os marcados aqui.</p>
     <div id="ptChecks" class="pt-checks"></div>
@@ -1313,7 +1314,7 @@ async function carregarNumerosPortal() {
   const cons = $("ptConsultor").value;
   $("ptCorpo").innerHTML = '<tr><td colspan="6" class="vazio">Carregando...</td></tr>';
   try {
-    const d = await apiPortal("GET", "&acao=vendedores" + (cons ? "&consultor=" + encodeURIComponent(cons) : ""));
+    const d = await apiPortal("GET", "&acao=vendedores&periodo=" + $("ptPeriodo").value + (cons ? "&consultor=" + encodeURIComponent(cons) : ""));
     if (!d.vendedores.length) { $("ptCorpo").innerHTML = '<tr><td colspan="6" class="vazio">Nenhum vendedor vinculado.</td></tr>'; return; }
     $("ptCorpo").innerHTML = d.vendedores.map(v => {
       const m = v.metas || [], bat = m.filter(x => x.situacao === "batida").length, atr = m.filter(x => x.situacao === "atrasada").length;
@@ -1323,6 +1324,7 @@ async function carregarNumerosPortal() {
     }).join("");
   } catch (e) { $("ptCorpo").innerHTML = `<tr><td colspan="6" class="vazio">${esc(e.message)}</td></tr>`; }
 }
+$("ptPeriodo").addEventListener("change", carregarNumerosPortal);
 $("ptConsultor").addEventListener("change", () => { desenharChecksPortal(); carregarNumerosPortal(); });
 $("ptSalvar").addEventListener("click", async () => {
   const cons = $("ptConsultor").value; if (!cons) return;
