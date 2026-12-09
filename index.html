@@ -384,6 +384,12 @@
   .agenda-bloco{position:absolute;left:2%;right:2%;border-radius:8px;border-left:4px solid var(--azul);
     background:#eaf3ff;padding:4px 7px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);z-index:2;}
   .agenda-bloco:hover{filter:brightness(0.97);}
+  .agenda-detalhe{margin:0 0 14px;font-size:14px;color:#26332c;line-height:1.45;max-height:42vh;overflow:auto;}
+  .agenda-detalhe .ad-meta{font-size:12.5px;color:#5a6a61;font-weight:700;margin-bottom:8px;}
+  .agenda-detalhe .ad-rot{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#7a887f;margin:8px 0 2px;}
+  .agenda-detalhe .ad-txt{white-space:pre-wrap;word-break:break-word;}
+  .agenda-detalhe .ad-real{background:#eef7f1;border-radius:8px;padding:8px 10px;margin-top:8px;}
+  .agenda-gestor-link{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:800;color:var(--marca);}
   .agenda-bloco-cliente{font-size:11.5px;font-weight:800;color:var(--verde-escuro);line-height:1.2;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
   .agenda-bloco-estreito .agenda-bloco-cliente{-webkit-line-clamp:4;}
@@ -1485,6 +1491,7 @@
 
       <!-- Visão do gestor: Agenda da Equipe -->
       <div id="agendaGestor" class="oculto">
+        <a class="agenda-gestor-link" href="/gestor.html#agenda">Abrir a agenda da equipe em lista (texto completo)</a>
         <div class="agenda-gestor-toggle">
           <button class="btn btn-secundario ativo" id="btnAgendaGestorHoje" type="button">Hoje</button>
           <button class="btn btn-secundario" id="btnAgendaGestorSemana" type="button">Semana</button>
@@ -1657,11 +1664,38 @@
     <label for="inputAgendaData">Data</label>
     <input type="date" id="inputAgendaData">
 
-    <label for="inputAgendaHora">Horário</label>
-    <input type="text" id="inputAgendaHora" placeholder="08:00" maxlength="5">
+    <div id="agendaCidadeBox" class="oculto">
+      <label for="inputAgendaCidade">Cidade <span style="color:var(--vermelho);">*</span></label>
+      <input type="text" id="inputAgendaCidade" autocomplete="off" placeholder="Cidade da revenda (obrigatório)">
+    </div>
 
-    <label for="inputAgendaDuracao">Duração (horas)</label>
-    <input type="number" id="inputAgendaDuracao" value="1" min="0.5" step="0.5">
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;min-width:0;">
+        <label for="inputAgendaHora">Início</label>
+        <input type="time" id="inputAgendaHora">
+      </div>
+      <div style="flex:1;min-width:0;">
+        <label for="inputAgendaFim">Fim</label>
+        <input type="time" id="inputAgendaFim">
+      </div>
+    </div>
+
+    <label for="inputAgendaTipoAssunto">Assunto abordado <span style="color:var(--vermelho);">*</span></label>
+    <select id="inputAgendaTipoAssunto">
+      <option value="">Selecione...</option>
+      <option value="Visita técnica">Visita técnica</option>
+      <option value="Manejo de Gado">Manejo de Gado</option>
+      <option value="Prospecção">Prospecção</option>
+      <option value="Pós-venda">Pós-venda</option>
+      <option value="Relacionamento">Relacionamento</option>
+      <option value="Treinamento">Treinamento</option>
+      <option value="Negociação / Pedido">Negociação / Pedido</option>
+      <option value="Cobrança">Cobrança</option>
+      <option value="Outro">Outro</option>
+    </select>
+
+    <label for="inputAgendaProdutos">Produtos abordados no cliente <span style="color:var(--vermelho);">*</span></label>
+    <textarea id="inputAgendaProdutos" required rows="2" placeholder="Quais produtos serão abordados nesse cliente (obrigatório)..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
 
     <label for="inputAgendaAssunto">O que será tratado? <span style="color:var(--vermelho);">*</span></label>
     <textarea id="inputAgendaAssunto" required rows="2" placeholder="Descreva o que será tratado nessa visita (obrigatório)..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
@@ -1679,7 +1713,8 @@
       <span id="folhaAcoesAgendaTitulo">Compromisso</span>
       <button class="folha-fechar" id="btnFecharFolhaAcoesAgenda" type="button">✕</button>
     </div>
-    <span class="agenda-status" id="folhaAcoesAgendaSelo" style="margin-bottom:14px;display:inline-flex;">—</span>
+    <span class="agenda-status" id="folhaAcoesAgendaSelo" style="margin-bottom:10px;display:inline-flex;">—</span>
+    <div id="folhaAcoesAgendaDetalhe" class="agenda-detalhe"></div>
     <div class="folha-acoes-compromisso">
       <button class="btn" id="btnAgendaMarcarRealizada" type="button">✓ Marcar como realizada</button>
       <button class="btn btn-secundario" id="btnAgendaEditar" type="button">Editar</button>
@@ -6369,6 +6404,7 @@ document.getElementById("mnLista").addEventListener("click", (e) => {
 });
 
 /* ---------- Números dos vendedores (Portal Agro Hara): faturamento do mês + metas por cesta de cada vendedor vinculado ---------- */
+const VD_MOSTRAR_METAS = false; // metas por cesta do Portal: ligar (true) quando as cestas do gestor estiverem criadas
 let vdPeriodo = "mes";
 async function carregarVendedoresPortal() {
   const alvo = document.getElementById("vdLista");
@@ -6382,9 +6418,10 @@ async function carregarVendedoresPortal() {
     const mesRef = d.referencia ? dataBR(d.referencia) : "";
     window._vdRotulo = d.rotuloPeriodo || "";
     alvo.innerHTML = `<p class="vd-ref"><b>${escMeta(d.rotuloPeriodo || "")}</b> · de ${escMeta(dataBR(d.inicioPeriodo || d.referencia))} até ${escMeta(mesRef)}, comparado ao mesmo período do ano passado. Dados do Portal, atualizados todo dia de manhã.</p>` + d.vendedores.map((v, i) => {
-      const pior = (v.metas || []).some(m => m.situacao === "atrasada") ? "#c0392b" : ((v.metas || []).some(m => m.situacao === "no_ritmo") ? "#c99a1f" : "#2f8f4e");
+      const metasV = VD_MOSTRAR_METAS ? (v.metas || []) : [];
+      const pior = !VD_MOSTRAR_METAS ? (v.variacao != null && v.variacao < -0.5 ? "#c0392b" : "#2f8f4e") : (metasV.some(m => m.situacao === "atrasada") ? "#c0392b" : (metasV.some(m => m.situacao === "no_ritmo") ? "#c99a1f" : "#2f8f4e"));
       const var_ = v.variacao == null ? "" : `<span class="vd-var ${v.variacao > 0.5 ? "up" : (v.variacao < -0.5 ? "dn" : "eq")}">${v.variacao > 0 ? "+" : ""}${v.variacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% vs ano passado</span>`;
-      const resumo = (v.metas || []).length ? `${v.metas.filter(m => m.situacao === "batida").length} de ${v.metas.length} metas batidas` : "Sem meta vigente";
+      const resumo = VD_MOSTRAR_METAS ? (metasV.length ? `${metasV.filter(m => m.situacao === "batida").length} de ${metasV.length} metas batidas` : "Sem meta vigente") : `${v.clientes_mes} cliente${v.clientes_mes === 1 ? "" : "s"} compraram`;
       return `<div class="mn-card" data-i="${i}" style="--cm:${pior};"><button type="button" class="mn-topo" style="grid-template-columns:1fr;grid-template-areas:'info';padding-bottom:12px;" aria-expanded="false">
         <div class="mn-info"><div class="mn-tit" style="font-size:14px;">${escMeta(v.representante)}</div><div class="mn-sub">${escMeta(v.segmento)} · cód. ${v.cod_rep}</div>
         <div class="vd-tot" style="padding:6px 0 0;"><b>${formatarMoeda(v.faturamento_mes)}</b>${var_}</div><div class="mn-linha">Faturamento ${escMeta(vdTxt())} · ${escMeta(resumo)}</div></div>
@@ -6401,13 +6438,13 @@ function corpoVendedorPortal(v) {
   const linhas = `<div class="mn-kv"><span>Faturamento ${vdTxt()}</span><b>${formatarMoeda(v.faturamento_mes)}</b></div>
     <div class="mn-kv"><span>Mesmo período do ano passado</span><b>${formatarMoeda(v.faturamento_mes_ano_anterior)}</b></div>
     <div class="mn-kv"><span>Clientes que compraram ${vdTxt()}</span><b>${v.clientes_mes}</b></div>`;
-  const metas = (v.metas || []).map(m => {
+  const metas = (VD_MOSTRAR_METAS ? (v.metas || []) : []).map(m => {
     const sit = SITUACAO_META[m.situacao] || SITUACAO_META.atrasada;
     const dif = m.realizado - m.esperado;
     const l = m.situacao === "futura" ? "Período ainda não começou" : (m.situacao === "batida" ? "Meta atingida" : (m.diasRestantes > 0 ? (dif >= 0 ? "<b>" + fmtV(m, dif) + "</b> acima do esperado" : "<b>" + fmtV(m, -dif) + "</b> abaixo do esperado") : "Fechou com " + fmtV(m, m.realizado)));
     return `<div class="vd-meta"><div>${gaugeMeta(m)}</div><div><div class="mn-tit">${escMeta(m.cesta)} <span class="mn-pill" style="position:static;color:#26332c;">${sit.txt}</span></div><div class="mn-sub">${escMeta(m.rotulo)}</div><div class="mn-val"><b>${fmtV(m, m.realizado)}</b> de ${fmtV(m, m.meta)}</div><div class="mn-linha">${l}</div></div></div>`;
   }).join("");
-  return `<div class="mn-det">${linhas}${metas ? `<div class="mn-prod-tit">Metas vigentes</div>${metas}` : '<p class="mn-desc">Este vendedor não tem meta vigente neste período.</p>'}</div>`;
+  return `<div class="mn-det">${linhas}${VD_MOSTRAR_METAS ? (metas ? `<div class="mn-prod-tit">Metas vigentes</div>${metas}` : '<p class="mn-desc">Este vendedor não tem meta vigente neste período.</p>') : ""}</div>`;
 }
 document.getElementById("vdPeriodo").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-p]"); if (!b || b.dataset.p === vdPeriodo) return;
@@ -7902,12 +7939,36 @@ function abrirFolhaAgenda(prefill) {
   inputCliente.value = (prefill && prefill.Cliente_Nome) || "";
   inputCliente.placeholder = agendaTipoClienteEscolhido === "revenda" ? "Buscar revenda..." : "Buscar fazenda...";
   document.getElementById("inputAgendaData").value = (prefill && prefill.Data) || agendaDiaSelecionado || hojeISO();
-  document.getElementById("inputAgendaHora").value = (prefill && prefill.Hora_Inicio) || "";
-  document.getElementById("inputAgendaDuracao").value = (prefill && prefill.Duracao_Minutos) ? (prefill.Duracao_Minutos / 60) : 1;
+  const iniPre = (prefill && prefill.Hora_Inicio) || "";
+  document.getElementById("inputAgendaHora").value = iniPre;
+  document.getElementById("inputAgendaFim").value = iniPre ? agendaSomarMinutos(iniPre, (prefill && prefill.Duracao_Minutos) || 60) : "";
+  document.getElementById("inputAgendaTipoAssunto").value = (prefill && prefill.Tipo_Assunto) || "";
+  document.getElementById("inputAgendaCidade").value = (prefill && prefill.Cidade) || "";
+  document.getElementById("inputAgendaProdutos").value = (prefill && prefill.Produtos_Abordados) || "";
+  agendaAtualizarCidadeBox();
   document.getElementById("inputAgendaAssunto").value = (prefill && prefill.Assunto) || "";
   document.getElementById("agendaSugestoesCliente").classList.add("oculto");
   document.getElementById("folhaAgendaOverlay").classList.remove("oculto");
 }
+
+function agendaSomarMinutos(hhmm, min) {
+  const [h, m] = String(hhmm).split(":").map(Number);
+  const t = Math.min(h * 60 + m + Number(min), 23 * 60 + 59);
+  return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+}
+function agendaMinutosEntre(ini, fim) {
+  const a = String(ini).split(":").map(Number), b = String(fim).split(":").map(Number);
+  return (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]);
+}
+function agendaAtualizarCidadeBox() {
+  document.getElementById("agendaCidadeBox").classList.toggle("oculto", agendaTipoClienteEscolhido !== "revenda");
+}
+document.getElementById("inputAgendaHora").addEventListener("change", e => {
+  const fimEl = document.getElementById("inputAgendaFim");
+  if (e.target.value && (!fimEl.value || agendaMinutosEntre(e.target.value, fimEl.value) <= 0)) {
+    fimEl.value = agendaSomarMinutos(e.target.value, 60);
+  }
+});
 
 function fecharFolhaAgenda() {
   document.getElementById("folhaAgendaOverlay").classList.add("oculto");
@@ -7925,6 +7986,7 @@ document.querySelectorAll("#agendaTipoClienteToggle .tipo-cliente-opcao").forEac
     inputCliente.value = "";
     inputCliente.placeholder = agendaTipoClienteEscolhido === "revenda" ? "Buscar revenda..." : "Buscar fazenda...";
     document.getElementById("agendaSugestoesCliente").classList.add("oculto");
+    agendaAtualizarCidadeBox();
   });
 });
 
@@ -7966,24 +8028,22 @@ async function salvarCompromissoAgenda(manterAberto) {
   const cliente = document.getElementById("inputAgendaCliente").value.trim();
   const data = document.getElementById("inputAgendaData").value;
   const hora = document.getElementById("inputAgendaHora").value.trim();
-  const duracaoHoras = Number(document.getElementById("inputAgendaDuracao").value);
-  const assunto = document.getElementById("inputAgendaAssunto").value.trim();
+  const fim = document.getElementById("inputAgendaFim").value.trim();
+  const tipoAssunto = document.getElementById("inputAgendaTipoAssunto").value;
+  const cidade = document.getElementById("inputAgendaCidade").value.trim();
+  const produtos = document.getElementById("inputAgendaProdutos").value.trim();
+  const assunto = tipoAssunto;
 
-  if (!cliente || !data || !/^\d{2}:\d{2}$/.test(hora)) {
-    erroEl.textContent = "Preencha cliente, data e horário (HH:MM).";
-    erroEl.classList.remove("oculto");
-    return;
-  }
-  if (!duracaoHoras || duracaoHoras <= 0) {
-    erroEl.textContent = "Informe a duração em horas (ex.: 0.5, 1, 1.5, 2...).";
-    erroEl.classList.remove("oculto");
-    return;
-  }
-  if (!assunto) {
-    marcarCampoInvalido("inputAgendaAssunto", "Descreva o que será tratado.");
-    erroEl.textContent = "Descreva o que será tratado — esse campo é obrigatório.";
-    erroEl.classList.remove("oculto");
-    return;
+  const erro = msg => { erroEl.textContent = msg; erroEl.classList.remove("oculto"); };
+  if (!cliente || !data) return erro("Preencha cliente e data.");
+  if (agendaTipoClienteEscolhido === "revenda" && !cidade) return erro("Informe a cidade da revenda — campo obrigatório.");
+  if (!/^\d{2}:\d{2}$/.test(hora) || !/^\d{2}:\d{2}$/.test(fim)) return erro("Informe o horário de início e de fim.");
+  const duracaoMin = agendaMinutosEntre(hora, fim);
+  if (duracaoMin <= 0) return erro("O horário de fim deve ser depois do início.");
+  if (!tipoAssunto) return erro("Selecione o assunto abordado.");
+  if (!produtos) {
+    marcarCampoInvalido("inputAgendaProdutos", "Descreva os produtos abordados.");
+    return erro("Descreva os produtos abordados no cliente — campo obrigatório.");
   }
 
   const corpo = {
@@ -7991,8 +8051,11 @@ async function salvarCompromissoAgenda(manterAberto) {
     Cliente_Nome: cliente,
     Data: data,
     Hora_Inicio: hora,
-    Duracao_Minutos: Math.round(duracaoHoras * 60),
-    Assunto: assunto
+    Duracao_Minutos: duracaoMin,
+    Assunto: assunto,
+    Tipo_Assunto: tipoAssunto,
+    Cidade: agendaTipoClienteEscolhido === "revenda" ? cidade : "",
+    Produtos_Abordados: produtos
   };
 
   try {
@@ -8007,7 +8070,10 @@ async function salvarCompromissoAgenda(manterAberto) {
       agendaEditandoId = null;
       document.getElementById("inputAgendaCliente").value = "";
       document.getElementById("inputAgendaHora").value = "";
-      document.getElementById("inputAgendaAssunto").value = "";
+      document.getElementById("inputAgendaFim").value = "";
+      document.getElementById("inputAgendaTipoAssunto").value = "";
+      document.getElementById("inputAgendaCidade").value = "";
+      document.getElementById("inputAgendaProdutos").value = "";
       document.getElementById("folhaAgendaTitulo").textContent = "Nova visita";
     } else {
       fecharFolhaAgenda();
@@ -8045,6 +8111,13 @@ function abrirFolhaAcoesAgenda(compromisso) {
     badge.className = "agenda-status agenda-status-perto";
     badge.textContent = "Pendente";
   }
+  const det = document.getElementById("folhaAcoesAgendaDetalhe");
+  const dd = compromisso.Data ? agendaEsc(compromisso.Data.slice(8, 10) + "/" + compromisso.Data.slice(5, 7) + "/" + compromisso.Data.slice(0, 4)) : "";
+  det.innerHTML = `<div class="ad-meta">${compromisso.Nome_Promotor ? agendaEsc(compromisso.Nome_Promotor) + " · " : ""}${dd} · ${agendaEsc(compromisso.Hora_Inicio)} às ${agendaSomarMinutos(compromisso.Hora_Inicio, compromisso.Duracao_Minutos || 60)} · ${agendaFormatarDuracao(compromisso.Duracao_Minutos)}${compromisso.Tipo_Cliente ? " · " + (compromisso.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda") : ""}</div>
+    ${compromisso.Cidade ? `<div class="ad-rot">Cidade</div><div class="ad-txt">${agendaEsc(compromisso.Cidade)}</div>` : ""}
+    <div class="ad-rot">Assunto abordado</div><div class="ad-txt">${agendaEsc(compromisso.Assunto || "Sem descrição")}</div>
+    ${compromisso.Produtos_Abordados ? `<div class="ad-rot">Produtos abordados</div><div class="ad-txt">${agendaEsc(compromisso.Produtos_Abordados)}</div>` : ""}
+    ${compromisso.Realizada && compromisso.Assunto_Realizado ? `<div class="ad-real"><div class="ad-rot" style="margin-top:0;">O que foi tratado</div><div class="ad-txt">${agendaEsc(compromisso.Assunto_Realizado)}</div></div>` : ""}`;
   document.getElementById("btnAgendaMarcarRealizada").textContent = compromisso.Realizada
     ? "↺ Reabrir (desmarcar como realizada)"
     : "✓ Marcar como realizada";

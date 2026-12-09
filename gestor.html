@@ -554,6 +554,33 @@
 
   /* ===== Mapa: percurso da semana (só gestor) ===== */
   body.modo-vendedor #abaMapa,body.modo-vendedor #mapaPainel,body.modo-vendedor #abaPortal,body.modo-vendedor #portalPainel{display:none !important;}
+
+  body.modo-vendedor #abaAgenda,body.modo-vendedor #agendaPainel{display:none !important;}
+  .ag-barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:4px 0 10px;}
+  .ag-nav{display:flex;align-items:center;gap:6px;}
+  .ag-nav button{border:1.5px solid var(--borda-forte);background:#fff;border-radius:10px;min-height:38px;min-width:38px;font-size:16px;font-weight:700;color:var(--texto);cursor:pointer;}
+  .ag-nav .ag-rot{min-width:170px;text-align:center;font-weight:800;font-size:14px;color:var(--texto);}
+  .ag-btn{border:1.5px solid var(--borda-forte);background:#fff;border-radius:10px;min-height:38px;padding:0 14px;font-size:13px;font-weight:700;color:var(--marca);cursor:pointer;} .ag-btn:hover{background:var(--acao-fundo);}
+  .ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+  .ag-chips button{border:1.5px solid var(--borda-forte);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--suave);cursor:pointer;min-height:36px;}
+  .ag-chips button.ativo{background:var(--marca);border-color:var(--marca);color:#fff;}
+  .ag-chips button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+  .ag-rotulo{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mudo);margin:8px 0 4px;}
+  .ag-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 14px;}
+  .ag-kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;}
+  .ag-kpi b{display:block;font-size:22px;color:var(--texto);} .ag-kpi span{font-size:12px;color:var(--suave);font-weight:700;}
+  .ag-kpi.ativo{outline:2px solid var(--marca);}
+  .ag-dia{margin:18px 0 6px;font-size:15px;font-weight:800;color:var(--marca);display:flex;gap:10px;align-items:baseline;}
+  .ag-dia small{font-size:12px;color:var(--mudo);font-weight:700;}
+  .ag-card{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cs,#2f6fb0);border-radius:12px;padding:12px 14px;margin:0 0 8px;}
+  .ag-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;}
+  .ag-hora{font-weight:800;font-size:14px;color:var(--texto);}
+  .ag-cli{font-weight:800;font-size:15px;color:var(--marca);margin:2px 0;}
+  .ag-cons{font-size:12.5px;color:var(--suave);font-weight:700;} .ag-cons i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;}
+  .ag-sel{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:var(--cs);background:color-mix(in srgb,var(--cs) 13%,#fff);}
+  .ag-txt{font-size:14px;color:var(--texto);line-height:1.45;margin:6px 0 0;white-space:pre-wrap;}
+  .ag-txt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mudo);margin-bottom:1px;}
+  .ag-real{margin-top:8px;padding:8px 10px;background:#eef7f1;border-radius:8px;}
   .pt-sel{padding:8px 10px;border:1px solid #cfd8d3;border-radius:8px;font:inherit;min-width:200px;}
   .pt-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 14px;margin:10px 0;}
   .pt-checks label{display:flex;gap:8px;align-items:center;font-size:13px;}
@@ -660,6 +687,7 @@
 
   <nav class="abas" id="abas" aria-label="Seções">
     <button data-aba="visao" class="ativo" type="button">Visão gerencial</button>
+    <button data-aba="agenda" id="abaAgenda" type="button">Agenda</button>
     <button data-aba="metas" type="button">Metas</button>
     <button data-aba="mapa" id="abaMapa" type="button">Mapa</button>
     <button data-aba="portal" id="abaPortal" type="button">Vendedores (Portal)</button>
@@ -772,6 +800,25 @@
     <p class="legenda-secao">As metas são cadastradas no app, em Início › Metas (Gerente/Desenvolvedor). Realizado = valor dos pedidos lançados no período; "esperado" = ritmo linear até hoje.</p>
   </main>
 
+  <main id="agendaPainel" class="oculto">
+    <div class="secao"><span class="n">&#9719;</span><h2>Agenda da equipe</h2></div>
+    <div id="agErro" class="aviso oculto" role="alert"></div>
+    <div class="ag-barra">
+      <div class="seg" id="agModo"><button data-m="dia" type="button">Dia</button><button data-m="semana" class="ativo" type="button">Semana</button></div>
+      <div class="ag-nav">
+        <button id="agAnt" type="button" aria-label="Anterior">&#8249;</button>
+        <span class="ag-rot" id="agRot"></span>
+        <button id="agProx" type="button" aria-label="Próximo">&#8250;</button>
+      </div>
+      <button class="ag-btn" id="agHoje" type="button">Hoje</button>
+      <button class="ag-btn" id="agQue" type="button">Próxima semana</button>
+    </div>
+    <div class="ag-rotulo">Consultor</div>
+    <div class="ag-chips" id="agConsultores"></div>
+    <div class="ag-kpis" id="agKpis"></div>
+    <div id="agLista"><div class="vazio">Carregando...</div></div>
+  </main>
+
   <main id="portalPainel" class="oculto">
     <div class="secao"><span class="n">&#9776;</span><h2>Vendedores da veterinária (Portal)</h2></div>
     <div id="ptErro" class="aviso oculto" role="alert"></div>
@@ -779,7 +826,7 @@
       <div class="grupo"><label for="ptConsultor">Consultor</label><select id="ptConsultor" class="pt-sel"></select></div>
       <div class="grupo"><label for="ptPeriodo">Período</label><select id="ptPeriodo" class="pt-sel"><option value="mes">Mês</option><option value="trimestre">Trimestre</option><option value="semestre">Semestre</option><option value="ano">Ano</option></select></div>
     </div>
-    <div class="tabela-wrap"><table class="mt-tab"><thead><tr><th>Vendedor</th><th class="t">Segmento</th><th class="num">Faturamento</th><th class="num">Mesmo período ano passado</th><th class="num">Var.</th><th class="t">Metas</th></tr></thead><tbody id="ptCorpo"><tr><td colspan="6" class="vazio">Escolha um consultor.</td></tr></tbody></table></div>
+    <div class="tabela-wrap"><table class="mt-tab"><thead><tr><th>Vendedor</th><th class="t">Segmento</th><th class="num">Faturamento</th><th class="num">Mesmo período ano passado</th><th class="num">Var.</th><th class="num">Clientes</th></tr></thead><tbody id="ptCorpo"><tr><td colspan="6" class="vazio">Escolha um consultor.</td></tr></tbody></table></div>
     <div class="secao"><span class="n">&#9881;</span><h2>Vínculo: quais vendedores o consultor acompanha</h2></div>
     <p style="font-size:13px;color:#5a6a61;margin:0 0 6px;">Marque os vendedores do Portal que o consultor selecionado acompanha no app. O consultor só enxerga os marcados aqui.</p>
     <div id="ptChecks" class="pt-checks"></div>
@@ -1056,8 +1103,8 @@ function desenharRegistros() {
   const l = dados.registros;
   const recorte = [dados.filtros.promotor, dados.filtros.revenda, dados.filtros.fazenda].filter(Boolean).join(" · ");
   $("legRegistros").textContent = recorte ? "Recorte: " + recorte : (modoVend ? "Os seus registros mais recentes do período" : "Os mais recentes do período, de toda a equipe");
-  $("tabRegistros").innerHTML = l.length ? `<table><thead><tr><th>Data</th><th style="text-align:left;">Tipo</th><th style="text-align:left;">Consultor de Pecuária</th><th style="text-align:left;">Fazenda</th><th style="text-align:left;">Revenda</th><th style="text-align:left;">Detalhe</th><th>Valor</th></tr></thead><tbody>` +
-    limite("reg", l, 10).map(r => `<tr><td style="text-align:left;">${dataBR(r.data)}</td><td style="text-align:left;"><span class="tag ${r.tipo === "Pedido" ? "ok" : ""}" style="${r.tipo === "Pedido" ? "background:#e3f5f3;color:#0f766e" : "background:#E8F1EA;color:#1A6436"}">${r.tipo}</span></td><td style="text-align:left;">${esc(r.promotor)}</td><td class="nome" style="text-align:left;">${esc(r.fazenda)}</td><td class="nome" style="text-align:left;">${esc(r.revenda) || "—"}${r.origem ? `<small style="display:block;color:var(--suave);">via ${esc(r.origem)}</small>` : ""}</td><td class="nome" style="text-align:left;">${esc(r.detalhe)}</td><td class="c-valor">${r.valor != null ? brl(r.valor) : "—"}</td></tr>`).join("") + `</tbody></table>${botaoMais("reg", l.length, 10)}` : vazio("Sem registros neste recorte", "Ajuste o período ou limpe os filtros.");
+  $("tabRegistros").innerHTML = l.length ? `<table><thead><tr><th>Data</th><th style="text-align:left;">Tipo</th><th style="text-align:left;">Consultor de Pecuária</th><th style="text-align:left;">Fazenda</th><th style="text-align:left;">Revenda</th><th style="text-align:left;">Detalhe</th><th>Volume</th><th>Valor</th></tr></thead><tbody>` +
+    limite("reg", l, 10).map(r => `<tr><td style="text-align:left;">${dataBR(r.data)}</td><td style="text-align:left;"><span class="tag ${r.tipo === "Pedido" ? "ok" : ""}" style="${r.tipo === "Pedido" ? "background:#e3f5f3;color:#0f766e" : "background:#E8F1EA;color:#1A6436"}">${r.tipo}</span></td><td style="text-align:left;">${esc(r.promotor)}</td><td class="nome" style="text-align:left;">${esc(r.fazenda)}</td><td class="nome" style="text-align:left;">${esc(r.revenda) || "—"}${r.origem ? `<small style="display:block;color:var(--suave);">via ${esc(r.origem)}</small>` : ""}</td><td class="nome" style="text-align:left;">${esc(r.detalhe)}</td><td style="white-space:nowrap;">${r.volume != null && r.tipo === "Pedido" ? Number(r.volume).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + (r.unidade ? " " + esc(r.unidade) : "") : "—"}</td><td class="c-valor">${r.valor != null ? brl(r.valor) : "—"}</td></tr>`).join("") + `</tbody></table>${botaoMais("reg", l.length, 10)}` : vazio("Sem registros neste recorte", "Ajuste o período ou limpe os filtros.");
 }
 
 /* =========================================================================
@@ -1283,6 +1330,7 @@ function stDesp(l) {
   return ["ok", "Enviada ao Kanban"];
 }
 /* ---------- Vendedores do Portal: números por consultor + vínculo consultor -> COD_REP ---------- */
+const PT_MOSTRAR_METAS = false; // ligar quando as cestas estiverem criadas
 const URL_PORTAL = "/api/agenda?recurso=portal_vet";
 let ptDados = null;
 async function apiPortal(metodo, extra, corpo) {
@@ -1320,7 +1368,7 @@ async function carregarNumerosPortal() {
       const m = v.metas || [], bat = m.filter(x => x.situacao === "batida").length, atr = m.filter(x => x.situacao === "atrasada").length;
       const cls = !m.length ? "" : (atr ? "ru" : (m.every(x => x.situacao === "batida" || x.situacao === "no_ritmo") ? "ok" : "md"));
       const va = v.variacao == null ? "-" : (v.variacao > 0 ? "+" : "") + v.variacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
-      return `<tr><td>${esc(v.representante)} <small>(${v.cod_rep})</small></td><td class="t">${esc(v.segmento)}</td><td class="num">${brl(v.faturamento_mes)}</td><td class="num">${brl(v.faturamento_mes_ano_anterior)}</td><td class="num">${va}</td><td class="t"><span class="pt-sit ${cls}">${m.length ? bat + " de " + m.length + " batidas" + (atr ? " · " + atr + " abaixo do ritmo" : "") : "Sem meta vigente"}</span></td></tr>`;
+      return `<tr><td>${esc(v.representante)} <small>(${v.cod_rep})</small></td><td class="t">${esc(v.segmento)}</td><td class="num">${brl(v.faturamento_mes)}</td><td class="num">${brl(v.faturamento_mes_ano_anterior)}</td><td class="num">${va}</td><td class="num">${PT_MOSTRAR_METAS ? '<span class="pt-sit ' + cls + '">' + (m.length ? bat + " de " + m.length + " batidas" + (atr ? " · " + atr + " abaixo do ritmo" : "") : "Sem meta vigente") + "</span>" : v.clientes_mes}</td></tr>`;
     }).join("");
   } catch (e) { $("ptCorpo").innerHTML = `<tr><td colspan="6" class="vazio">${esc(e.message)}</td></tr>`; }
 }
@@ -1337,17 +1385,99 @@ $("ptSalvar").addEventListener("click", async () => {
     carregarNumerosPortal();
   } catch (e) { $("ptMsg").textContent = e.message; }
 });
+/* ---------- Agenda da equipe (leitura): lista por dia com o texto completo de cada visita ---------- */
+const URL_AGENDA = "/api/agenda";
+const AG_COR = { pendente: "#2f6fb0", atrasada: "#c0392b", realizada: "#1f9d55" };
+const AG_TXT = { pendente: "Pendente", atrasada: "Atrasada", realizada: "Realizada" };
+const AG_PALETA = ["#1f77b4", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#a6761d", "#17becf", "#8c564b", "#e6ab02", "#666666", "#b2182b", "#2c7fb8"];
+const ag = { modo: "semana", data: null, consultor: "", status: "", itens: [], nomes: [] };
+const agHoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+const agSomar = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const agSegunda = iso => { const d = new Date(iso + "T12:00:00Z"); const w = d.getUTCDay(); return agSomar(iso, w === 0 ? -6 : 1 - w); };
+const agBR = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+const agDiaSem = iso => ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][new Date(iso + "T12:00:00Z").getUTCDay()];
+const agStatus = c => c.Realizada ? "realizada" : (String(c.Data) < agHoje() ? "atrasada" : "pendente");
+function agCorConsultor(nome) { const i = ag.nomes.indexOf(nome); return AG_PALETA[(i < 0 ? 0 : i) % AG_PALETA.length]; }
+function agFim(h, min) { const [x, y] = String(h).split(":").map(Number); const t = Math.min(x * 60 + y + (Number(min) || 60), 1439); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+function agDur(min) { const m = Number(min) || 60; return m % 60 === 0 ? (m / 60) + "h" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
+
+async function abrirAgenda() {
+  if (!ag.data) ag.data = ag.modo === "semana" ? agSegunda(agHoje()) : agHoje();
+  carregarAgenda();
+}
+function agRotulo() {
+  if (ag.modo === "dia") return agDiaSem(ag.data) + ", " + agBR(ag.data);
+  return agBR(ag.data) + " a " + agBR(agSomar(ag.data, 4));
+}
+async function carregarAgenda() {
+  $("agErro").classList.add("oculto");
+  $("agRot").textContent = agRotulo();
+  $("agLista").innerHTML = '<div class="vazio">Carregando...</div>';
+  try {
+    const q = ag.modo === "dia" ? "dia=" + ag.data : "semana=" + ag.data;
+    const r = await fetch(`${URL_AGENDA}?${q}&equipe=1`, { headers: cabecalhosApi() });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || "Não foi possível carregar a agenda.");
+    ag.itens = d.compromissos || [];
+    const dosFiltros = [...$("selPromotor").options].map(o => o.value).filter(Boolean);
+    ag.nomes = [...new Set([...dosFiltros, ...ag.itens.map(c => c.Nome_Promotor)])].filter(Boolean).sort();
+    desenharAgenda();
+  } catch (e) { $("agLista").innerHTML = ""; $("agErro").textContent = e.message; $("agErro").classList.remove("oculto"); }
+}
+function desenharAgenda() {
+  // consultores (botões)
+  const cont = {}; ag.itens.forEach(c => { cont[c.Nome_Promotor] = (cont[c.Nome_Promotor] || 0) + 1; });
+  $("agConsultores").innerHTML = `<button type="button" data-c="" class="${ag.consultor === "" ? "ativo" : ""}">Todos (${ag.itens.length})</button>` +
+    ag.nomes.map(n => `<button type="button" data-c="${esc(n)}" class="${ag.consultor === n ? "ativo" : ""}"><i style="background:${agCorConsultor(n)}"></i>${esc(n)} (${cont[n] || 0})</button>`).join("");
+  // visão filtrada por consultor
+  const base = ag.consultor ? ag.itens.filter(c => c.Nome_Promotor === ag.consultor) : ag.itens;
+  const n = { "": base.length, pendente: 0, atrasada: 0, realizada: 0 };
+  base.forEach(c => { n[agStatus(c)]++; });
+  $("agKpis").innerHTML = [["", "Visitas", n[""]], ["pendente", "Pendentes", n.pendente], ["atrasada", "Atrasadas", n.atrasada], ["realizada", "Realizadas", n.realizada]]
+    .map(([k, t, v]) => `<button type="button" class="ag-kpi ${ag.status === k ? "ativo" : ""}" data-s="${k}"><b style="color:${AG_COR[k] || "var(--texto)"}">${v}</b><span>${t}</span></button>`).join("");
+  const lista = ag.status ? base.filter(c => agStatus(c) === ag.status) : base;
+  if (!lista.length) { $("agLista").innerHTML = '<div class="vazio">Nenhuma visita neste filtro.</div>'; return; }
+  const porDia = {}; lista.forEach(c => { (porDia[c.Data] = porDia[c.Data] || []).push(c); });
+  $("agLista").innerHTML = Object.keys(porDia).sort().map(dia => {
+    const itens = porDia[dia].sort((a, b) => String(a.Hora_Inicio).localeCompare(String(b.Hora_Inicio)) || String(a.Nome_Promotor).localeCompare(String(b.Nome_Promotor)));
+    return `<div class="ag-dia">${esc(agDiaSem(dia))}, ${agBR(dia)} <small>${itens.length} visita${itens.length === 1 ? "" : "s"}</small></div>` + itens.map(c => {
+      const st = agStatus(c);
+      const real = c.Realizada && c.Assunto_Realizado ? `<div class="ag-real ag-txt"><small>O que foi tratado (realizado)</small>${esc(c.Assunto_Realizado)}</div>` : "";
+      return `<div class="ag-card" style="--cs:${AG_COR[st]}"><div class="ag-topo"><span class="ag-hora">${esc(c.Hora_Inicio)} &agrave;s ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</span><span class="ag-sel">${AG_TXT[st]}</span></div>
+        <div class="ag-cli">${esc(c.Cliente_Nome)}</div>
+        <div class="ag-cons"><i style="background:${agCorConsultor(c.Nome_Promotor)}"></i>${esc(c.Nome_Promotor)} &middot; ${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}</div>
+        ${c.Cidade ? `<div class="ag-txt"><small>Cidade</small>${esc(c.Cidade)}</div>` : ""}<div class="ag-txt"><small>Assunto abordado</small>${esc(c.Assunto || "Sem descrição")}</div>${c.Produtos_Abordados ? `<div class="ag-txt"><small>Produtos abordados</small>${esc(c.Produtos_Abordados)}</div>` : ""}${real}</div>`;
+    }).join("");
+  }).join("");
+}
+$("agModo").addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]"); if (!b || b.dataset.m === ag.modo) return;
+  ag.modo = b.dataset.m;
+  document.querySelectorAll("#agModo button").forEach(x => x.classList.toggle("ativo", x === b));
+  ag.data = ag.modo === "semana" ? agSegunda(ag.data || agHoje()) : (agHoje() >= agSegunda(ag.data) && agHoje() <= agSomar(agSegunda(ag.data), 4) ? agHoje() : agSegunda(ag.data));
+  carregarAgenda();
+});
+$("agAnt").addEventListener("click", () => { ag.data = agSomar(ag.data, ag.modo === "semana" ? -7 : -1); carregarAgenda(); });
+$("agProx").addEventListener("click", () => { ag.data = agSomar(ag.data, ag.modo === "semana" ? 7 : 1); carregarAgenda(); });
+$("agHoje").addEventListener("click", () => { ag.data = ag.modo === "semana" ? agSegunda(agHoje()) : agHoje(); carregarAgenda(); });
+$("agQue").addEventListener("click", () => { ag.modo = "semana"; document.querySelectorAll("#agModo button").forEach(x => x.classList.toggle("ativo", x.dataset.m === "semana")); ag.data = agSomar(agSegunda(agHoje()), 7); carregarAgenda(); });
+setTimeout(() => { if (location.hash === "#agenda" && !modoVend) { const b = document.querySelector('#abas button[data-aba="agenda"]'); if (b && b.offsetParent) b.click(); } }, 1500);
+$("agConsultores").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (!b) return; ag.consultor = b.dataset.c; desenharAgenda(); });
+$("agKpis").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return; ag.status = ag.status === b.dataset.s ? "" : b.dataset.s; desenharAgenda(); });
 function trocarAba(aba) {
   const d = aba === "despesas", m = aba === "metas", mp = aba === "mapa" && !modoVend, pt = aba === "portal" && !modoVend;
+  const agb = aba === "agenda" && !modoVend;
+  $("agendaPainel").classList.toggle("oculto", !agb);
   $("portalPainel").classList.toggle("oculto", !pt);
   document.querySelectorAll("#abas button").forEach(b => b.classList.toggle("ativo", b.dataset.aba === aba));
   $("despesasPainel").classList.toggle("oculto", !d);
   $("metasPainel").classList.toggle("oculto", !m);
   $("mapaPainel").classList.toggle("oculto", !mp);
-  document.querySelector(".filtros").classList.toggle("oculto", d || m || mp || pt);
-  $("conteudo").classList.toggle("oculto", d || m || mp || pt);
-  $("btnImprimir").classList.toggle("oculto", d || m || mp || pt);
+  document.querySelector(".filtros").classList.toggle("oculto", d || m || mp || pt || agb);
+  $("conteudo").classList.toggle("oculto", d || m || mp || pt || agb);
+  $("btnImprimir").classList.toggle("oculto", d || m || mp || pt || agb);
   if (pt) abrirPortal();
+  if (agb) abrirAgenda();
   if (mp) abrirMapa();
   if (d) carregarDespesas();
   if (m) { if (!modoVend && !$("mtRep").dataset.tocado && filtro.promotor && !mt.rep) mt.rep = filtro.promotor; carregarMetas(); }
