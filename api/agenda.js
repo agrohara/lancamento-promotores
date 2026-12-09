@@ -73,6 +73,9 @@ function paraObjeto(l) {
     Hora_Inicio: l.hora_inicio || "",
     Duracao_Minutos: l.duracao_minutos === undefined || l.duracao_minutos === null ? 60 : Number(l.duracao_minutos),
     Assunto: l.assunto || "",
+    Tipo_Assunto: l.tipo_assunto || "",
+    Cidade: l.cidade || "",
+    Produtos_Abordados: l.produtos_abordados || "",
     Realizada: !!l.realizada,
     Assunto_Realizado: l.assunto_realizado || "",
     Realizado_Em: l.realizado_em || null
@@ -84,6 +87,8 @@ function validarCompromisso(c, { exigirCompleto }) {
   if (exigirCompleto) {
     if (!c.Nome_Promotor || !c.Cliente_Nome || !c.Data || !c.Hora_Inicio || !c.Assunto) return false;
     if (!TIPOS_CLIENTE_VALIDOS.includes(String(c.Tipo_Cliente || "").toLowerCase())) return false;
+    if (String(c.Tipo_Cliente).toLowerCase() === "revenda" && !String(c.Cidade || "").trim()) return false;
+    if (!String(c.Produtos_Abordados || "").trim()) return false;
   }
   if (c.Data !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(c.Data))) return false;
   if (c.Hora_Inicio !== undefined && !/^\d{2}:\d{2}$/.test(String(c.Hora_Inicio))) return false;
@@ -235,7 +240,7 @@ module.exports = async function handler(req, res) {
     if (!ehGestor) corpo = { ...corpo, Nome_Promotor: usuario.nome };
 
     if (!validarCompromisso(corpo, { exigirCompleto: true })) {
-      res.status(400).json({ erro: "Dados incompletos: informe cliente (revenda ou propriedade), data (AAAA-MM-DD), horário (HH:MM) e o que será tratado." });
+      res.status(400).json({ erro: "Dados incompletos: informe cliente (revenda ou propriedade), cidade (se revenda), data (AAAA-MM-DD), horário (HH:MM), assunto e produtos abordados." });
       return;
     }
 
@@ -255,6 +260,9 @@ module.exports = async function handler(req, res) {
         hora_inicio: corpo.Hora_Inicio,
         duracao_minutos: corpo.Duracao_Minutos ? Number(corpo.Duracao_Minutos) : 60,
         assunto: String(corpo.Assunto).trim(),
+        tipo_assunto: String(corpo.Tipo_Assunto || corpo.Assunto).trim(),
+        cidade: String(corpo.Cidade || "").trim(),
+        produtos_abordados: String(corpo.Produtos_Abordados || "").trim(),
         atualizado_em: new Date().toISOString()
       };
       const { data, error } = await supabase.from("agenda_compromissos").insert(linhaNova).select("*").single();
@@ -317,6 +325,9 @@ module.exports = async function handler(req, res) {
       if (corpo.Hora_Inicio !== undefined) atualizacao.hora_inicio = corpo.Hora_Inicio;
       if (corpo.Duracao_Minutos !== undefined) atualizacao.duracao_minutos = Number(corpo.Duracao_Minutos);
       if (corpo.Assunto !== undefined) atualizacao.assunto = String(corpo.Assunto).trim();
+      if (corpo.Tipo_Assunto !== undefined) atualizacao.tipo_assunto = String(corpo.Tipo_Assunto).trim();
+      if (corpo.Cidade !== undefined) atualizacao.cidade = String(corpo.Cidade).trim();
+      if (corpo.Produtos_Abordados !== undefined) atualizacao.produtos_abordados = String(corpo.Produtos_Abordados).trim();
       if (corpo.Realizada !== undefined) {
         atualizacao.realizada = !!corpo.Realizada;
         atualizacao.realizado_em = corpo.Realizada ? new Date().toISOString() : null;
