@@ -556,31 +556,58 @@
   body.modo-vendedor #abaMapa,body.modo-vendedor #mapaPainel,body.modo-vendedor #abaPortal,body.modo-vendedor #portalPainel{display:none !important;}
 
   body.modo-vendedor #abaAgenda,body.modo-vendedor #agendaPainel{display:none !important;}
-  .ag-barra{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:4px 0 10px;}
+  .ag-tool{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:4px 0 10px;}
   .ag-nav{display:flex;align-items:center;gap:6px;}
-  .ag-nav button{border:1.5px solid var(--borda-forte);background:#fff;border-radius:10px;min-height:38px;min-width:38px;font-size:16px;font-weight:700;color:var(--texto);cursor:pointer;}
-  .ag-nav .ag-rot{min-width:170px;text-align:center;font-weight:800;font-size:14px;color:var(--texto);}
-  .ag-btn{border:1.5px solid var(--borda-forte);background:#fff;border-radius:10px;min-height:38px;padding:0 14px;font-size:13px;font-weight:700;color:var(--marca);cursor:pointer;} .ag-btn:hover{background:var(--acao-fundo);}
-  .ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
-  .ag-chips button{border:1.5px solid var(--borda-forte);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--suave);cursor:pointer;min-height:36px;}
-  .ag-chips button.ativo{background:var(--marca);border-color:var(--marca);color:#fff;}
-  .ag-chips button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;}
-  .ag-rotulo{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mudo);margin:8px 0 4px;}
-  .ag-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 14px;}
-  .ag-kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;}
-  .ag-kpi b{display:block;font-size:22px;color:var(--texto);} .ag-kpi span{font-size:12px;color:var(--suave);font-weight:700;}
-  .ag-kpi.ativo{outline:2px solid var(--marca);}
+  .ag-nav button{border:1.5px solid var(--borda-forte);background:#fff;border-radius:999px;min-height:38px;min-width:38px;font-size:18px;font-weight:700;color:var(--texto);cursor:pointer;line-height:1;}
+  .ag-nav button:hover{background:var(--acao-fundo);}
+  .ag-nav .ag-hojeb{border-radius:10px;padding:0 16px;font-size:13px;color:var(--marca);}
+  .ag-titulo{font-size:20px;font-weight:800;color:var(--texto);flex:1 1 240px;min-width:220px;align-self:center;}
+  .ag-campo{display:flex;flex-direction:column;gap:2px;}
+  .ag-campo label{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mudo);}
+  .ag-campo select{border:1.5px solid var(--borda-forte);background:#fff;border-radius:10px;min-height:40px;padding:0 10px;font-size:13.5px;font-weight:700;color:var(--texto);min-width:150px;cursor:pointer;}
+  .ag-resumo{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;}
+  .ag-pill{border:1.5px solid var(--borda-forte);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:var(--suave);cursor:pointer;font-family:inherit;}
+  .ag-pill b{color:var(--texto);margin-right:4px;} .ag-pill.ativo{background:var(--marca);border-color:var(--marca);color:#fff;} .ag-pill.ativo b{color:#fff;}
+  .ag-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:12px;font-weight:700;color:var(--suave);}
+  .ag-leg button{border:0;background:none;cursor:pointer;font:inherit;color:inherit;padding:2px 4px;border-radius:6px;} .ag-leg button:hover,.ag-leg button.ativo{background:var(--acao-fundo);color:var(--marca);}
+  .ag-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .ag-grade{background:#fff;border:1px solid var(--borda);border-radius:14px;overflow:auto;max-height:calc(100vh - 300px);min-height:380px;}
+  .ag-gh,.ag-gc{display:grid;grid-template-columns:58px repeat(var(--nc),minmax(150px,1fr));min-width:calc(58px + var(--nc) * 150px);}
+  .ag-gh{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--borda);}
+  .ag-gh>div{padding:8px 4px 6px;text-align:center;border-left:1px solid var(--borda);}
+  .ag-gh>div:first-child{border-left:0;}
+  .ag-gh .dow{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);}
+  .ag-gh .dn{display:inline-block;margin-top:2px;min-width:38px;height:38px;line-height:38px;border-radius:999px;font-size:21px;font-weight:600;color:var(--texto);cursor:pointer;}
+  .ag-gh .dn:hover{background:var(--acao-fundo);}
+  .ag-gh .hoje .dow{color:var(--marca);} .ag-gh .hoje .dn{background:var(--marca);color:#fff;}
+  .ag-gh .qtd{display:block;font-size:11px;color:var(--mudo);font-weight:700;margin-top:1px;}
+  .ag-gc{padding-top:10px;}
+  .ag-hrs div{height:50px;font-size:11px;color:var(--mudo);text-align:right;padding-right:8px;transform:translateY(-7px);}
+  .ag-col{position:relative;border-left:1px solid var(--borda);background-image:linear-gradient(var(--borda) 1px,transparent 1px);background-size:100% 50px;}
+  .ag-col.fds{background-color:#f7f8f6;}
+  .ag-agora{position:absolute;left:0;right:0;height:0;border-top:2px solid #d93025;z-index:4;pointer-events:none;} .ag-agora::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#d93025;}
+  .ag-ev{position:absolute;box-sizing:border-box;border:0;border-left:4px solid var(--cc);background:color-mix(in srgb,var(--cc) 15%,#fff);border-radius:6px;padding:3px 6px;text-align:left;font:inherit;overflow:hidden;cursor:pointer;color:var(--texto);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:2;}
+  .ag-ev:hover{z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.22);background:color-mix(in srgb,var(--cc) 24%,#fff);}
+  .ag-ev b{display:block;font-size:11.5px;font-weight:800;white-space:nowrap;} .ag-ev .c{display:block;font-size:12.5px;font-weight:800;color:var(--cc);line-height:1.25;} .ag-ev .s{display:block;font-size:11.5px;color:var(--suave);line-height:1.3;}
+  .ag-ev.curto{display:flex;gap:6px;align-items:baseline;} .ag-ev.curto b{display:inline;} .ag-ev.curto .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .ag-ev.curto .s{display:none;}
+  .ag-ev.st-realizada{background:color-mix(in srgb,var(--cc) 7%,#fff);opacity:.85;} .ag-ev.st-realizada .c::before{content:"\2713  ";color:#1f9d55;}
+  .ag-ev.st-atrasada{outline:2px solid #c0392b;outline-offset:-2px;}
   .ag-dia{margin:18px 0 6px;font-size:15px;font-weight:800;color:var(--marca);display:flex;gap:10px;align-items:baseline;}
   .ag-dia small{font-size:12px;color:var(--mudo);font-weight:700;}
-  .ag-card{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cs,#2f6fb0);border-radius:12px;padding:12px 14px;margin:0 0 8px;}
-  .ag-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;}
-  .ag-hora{font-weight:800;font-size:14px;color:var(--texto);}
-  .ag-cli{font-weight:800;font-size:15px;color:var(--marca);margin:2px 0;}
-  .ag-cons{font-size:12.5px;color:var(--suave);font-weight:700;} .ag-cons i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;}
-  .ag-sel{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:var(--cs);background:color-mix(in srgb,var(--cs) 13%,#fff);}
-  .ag-txt{font-size:14px;color:var(--texto);line-height:1.45;margin:6px 0 0;white-space:pre-wrap;}
-  .ag-txt small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mudo);margin-bottom:1px;}
-  .ag-real{margin-top:8px;padding:8px 10px;background:#eef7f1;border-radius:8px;}
+  .ag-lin{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cc);border-radius:12px;padding:10px 14px;margin:0 0 8px;cursor:pointer;width:100%;text-align:left;font:inherit;color:var(--texto);box-sizing:border-box;}
+  .ag-lin:hover{background:var(--acao-fundo);}
+  .ag-lin .h{font-weight:800;font-size:14px;} .ag-lin .h small{display:block;font-size:11.5px;color:var(--mudo);font-weight:700;}
+  .ag-lin .cli{font-weight:800;font-size:15px;color:var(--marca);} .ag-lin .m{font-size:12.5px;color:var(--suave);font-weight:700;margin:1px 0 3px;} .ag-lin .t{font-size:13.5px;line-height:1.45;white-space:pre-wrap;}
+  .ag-tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;color:var(--cs);background:color-mix(in srgb,var(--cs) 13%,#fff);}
+  .ag-veu{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:190;} 
+  .ag-gaveta{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.2);z-index:200;overflow:auto;}
+  .ag-gaveta .gh{padding:20px 22px 16px;border-top:6px solid var(--cc);position:relative;}
+  .ag-gaveta .gx{position:absolute;top:12px;right:12px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--suave);border-radius:999px;width:38px;height:38px;} .ag-gaveta .gx:hover{background:var(--acao-fundo);}
+  .ag-gaveta h3{margin:0 40px 6px 0;font-size:20px;color:var(--texto);}
+  .ag-gaveta .quando{font-size:14px;font-weight:700;color:var(--suave);}
+  .ag-gaveta .gb{padding:4px 22px 0;}
+  .ag-gaveta .lin{margin:14px 0 0;} .ag-gaveta .lin small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:2px;} .ag-gaveta .lin div{font-size:14.5px;line-height:1.5;white-space:pre-wrap;}
+  .ag-gaveta .real{background:#eef7f1;border-radius:10px;padding:10px 12px;margin-top:16px;}
   .pt-sel{padding:8px 10px;border:1px solid #cfd8d3;border-radius:8px;font:inherit;min-width:200px;}
   .pt-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 14px;margin:10px 0;}
   .pt-checks label{display:flex;gap:8px;align-items:center;font-size:13px;}
@@ -803,20 +830,21 @@
   <main id="agendaPainel" class="oculto">
     <div class="secao"><span class="n">&#9719;</span><h2>Agenda da equipe</h2></div>
     <div id="agErro" class="aviso oculto" role="alert"></div>
-    <div class="ag-barra">
-      <div class="seg" id="agModo"><button data-m="dia" type="button">Dia</button><button data-m="semana" class="ativo" type="button">Semana</button></div>
+    <div class="ag-tool">
       <div class="ag-nav">
+        <button id="agHoje" class="ag-hojeb" type="button">Hoje</button>
         <button id="agAnt" type="button" aria-label="Anterior">&#8249;</button>
-        <span class="ag-rot" id="agRot"></span>
         <button id="agProx" type="button" aria-label="Próximo">&#8250;</button>
       </div>
-      <button class="ag-btn" id="agHoje" type="button">Hoje</button>
-      <button class="ag-btn" id="agQue" type="button">Próxima semana</button>
+      <div class="ag-titulo" id="agRot"></div>
+      <div class="ag-campo"><label for="agDia">Dia</label><select id="agDia"></select></div>
+      <div class="ag-campo"><label for="agCons">Consultor</label><select id="agCons"></select></div>
+      <div class="ag-campo"><label for="agVista">Visualização</label><select id="agVista"><option value="semana">Grade de horários</option><option value="lista">Lista por dia</option></select></div>
     </div>
-    <div class="ag-rotulo">Consultor</div>
-    <div class="ag-chips" id="agConsultores"></div>
-    <div class="ag-kpis" id="agKpis"></div>
+    <div class="ag-resumo"><span id="agKpis" class="ag-resumo" style="margin:0"></span><div class="ag-leg" id="agLeg"></div></div>
     <div id="agLista"><div class="vazio">Carregando...</div></div>
+    <div id="agVeu" class="ag-veu oculto"></div>
+    <aside id="agGaveta" class="ag-gaveta oculto" aria-live="polite"></aside>
   </main>
 
   <main id="portalPainel" class="oculto">
@@ -1385,85 +1413,168 @@ $("ptSalvar").addEventListener("click", async () => {
     carregarNumerosPortal();
   } catch (e) { $("ptMsg").textContent = e.message; }
 });
-/* ---------- Agenda da equipe (leitura): lista por dia com o texto completo de cada visita ---------- */
+/* ---------- Agenda da equipe (leitura): grade de horários e lista, estilo Outlook/Google ---------- */
 const URL_AGENDA = "/api/agenda";
 const AG_COR = { pendente: "#2f6fb0", atrasada: "#c0392b", realizada: "#1f9d55" };
 const AG_TXT = { pendente: "Pendente", atrasada: "Atrasada", realizada: "Realizada" };
 const AG_PALETA = ["#1f77b4", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#a6761d", "#17becf", "#8c564b", "#e6ab02", "#666666", "#b2182b", "#2c7fb8"];
-const ag = { modo: "semana", data: null, consultor: "", status: "", itens: [], nomes: [] };
+const AG_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const AG_DOW = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const AG_PX = 50; // altura de 1 hora na grade
+const ag = { vista: "semana", data: null, unico: false, semana: null, consultor: "", status: "", itens: [], nomes: [] };
 const agHoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
 const agSomar = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const agSegunda = iso => { const d = new Date(iso + "T12:00:00Z"); const w = d.getUTCDay(); return agSomar(iso, w === 0 ? -6 : 1 - w); };
+const agW = iso => new Date(iso + "T12:00:00Z").getUTCDay();
 const agBR = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
-const agDiaSem = iso => ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][new Date(iso + "T12:00:00Z").getUTCDay()];
+const agDiaSem = iso => ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][agW(iso)];
+const agLongo = iso => `${agDiaSem(iso)}, ${Number(iso.slice(8, 10))} de ${AG_MESES[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`;
 const agStatus = c => c.Realizada ? "realizada" : (String(c.Data) < agHoje() ? "atrasada" : "pendente");
+const agMin = h => { const p = String(h || "0:0").split(":").map(Number); return (p[0] || 0) * 60 + (p[1] || 0); };
+const agHM = t => String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+const agIni = c => agMin(c.Hora_Inicio);
+const agFimMin = c => Math.min(agIni(c) + (Number(c.Duracao_Minutos) || 60), 1439);
 function agCorConsultor(nome) { const i = ag.nomes.indexOf(nome); return AG_PALETA[(i < 0 ? 0 : i) % AG_PALETA.length]; }
-function agFim(h, min) { const [x, y] = String(h).split(":").map(Number); const t = Math.min(x * 60 + y + (Number(min) || 60), 1439); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+function agFim(h, min) { return agHM(Math.min(agMin(h) + (Number(min) || 60), 1439)); }
 function agDur(min) { const m = Number(min) || 60; return m % 60 === 0 ? (m / 60) + "h" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); }
 
-async function abrirAgenda() {
-  if (!ag.data) ag.data = ag.modo === "semana" ? agSegunda(agHoje()) : agHoje();
-  carregarAgenda();
-}
-function agRotulo() {
-  if (ag.modo === "dia") return agDiaSem(ag.data) + ", " + agBR(ag.data);
-  return agBR(ag.data) + " a " + agBR(agSomar(ag.data, 4));
-}
+function abrirAgenda() { if (!ag.data) ag.data = agHoje(); carregarAgenda(); }
+function irParaDia(iso) { ag.data = iso; if (agSegunda(iso) !== ag.semana) carregarAgenda(); else desenharAgenda(); }
 async function carregarAgenda() {
   $("agErro").classList.add("oculto");
-  $("agRot").textContent = agRotulo();
+  const seg = agSegunda(ag.data);
   $("agLista").innerHTML = '<div class="vazio">Carregando...</div>';
   try {
-    const q = ag.modo === "dia" ? "dia=" + ag.data : "semana=" + ag.data;
-    const r = await fetch(`${URL_AGENDA}?${q}&equipe=1`, { headers: cabecalhosApi() });
+    const r = await fetch(`${URL_AGENDA}?semana=${seg}&equipe=1`, { headers: cabecalhosApi() });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.erro || "Não foi possível carregar a agenda.");
+    ag.semana = seg;
     ag.itens = d.compromissos || [];
     const dosFiltros = [...$("selPromotor").options].map(o => o.value).filter(Boolean);
     ag.nomes = [...new Set([...dosFiltros, ...ag.itens.map(c => c.Nome_Promotor)])].filter(Boolean).sort();
     desenharAgenda();
   } catch (e) { $("agLista").innerHTML = ""; $("agErro").textContent = e.message; $("agErro").classList.remove("oculto"); }
 }
+function agDiasDaSemana() {
+  const seg = ag.semana, dias = [0, 1, 2, 3, 4].map(i => agSomar(seg, i));
+  [5, 6].forEach(i => { const d = agSomar(seg, i); if (ag.itens.some(c => c.Data === d)) dias.push(d); });
+  return dias;
+}
+function agLayout(evs) {
+  evs.sort((a, b) => a.ini - b.ini || b.fim - a.fim);
+  const out = []; let grupo = [], fimGrupo = 0;
+  const fechar = () => { const cols = []; grupo.forEach(e => { let i = cols.findIndex(f => f <= e.ini); if (i < 0) { i = cols.length; cols.push(0); } cols[i] = e.fim; e.col = i; }); grupo.forEach(e => { e.n = cols.length; }); out.push(...grupo); grupo = []; fimGrupo = 0; };
+  evs.forEach(e => { if (grupo.length && e.ini >= fimGrupo) fechar(); grupo.push(e); fimGrupo = Math.max(fimGrupo, e.fim); });
+  if (grupo.length) fechar();
+  return out;
+}
 function desenharAgenda() {
-  // consultores (botões)
-  const cont = {}; ag.itens.forEach(c => { cont[c.Nome_Promotor] = (cont[c.Nome_Promotor] || 0) + 1; });
-  $("agConsultores").innerHTML = `<button type="button" data-c="" class="${ag.consultor === "" ? "ativo" : ""}">Todos (${ag.itens.length})</button>` +
-    ag.nomes.map(n => `<button type="button" data-c="${esc(n)}" class="${ag.consultor === n ? "ativo" : ""}"><i style="background:${agCorConsultor(n)}"></i>${esc(n)} (${cont[n] || 0})</button>`).join("");
-  // visão filtrada por consultor
+  const dias = agDiasDaSemana();
+  if (ag.unico && !dias.includes(ag.data)) { /* dia fora da semana carregada: mantém a data escolhida */ }
+  // título
+  $("agRot").textContent = ag.unico ? agLongo(ag.data)
+    : (() => { const a = ag.semana, b = dias[dias.length - 1] > agSomar(a, 4) ? dias[dias.length - 1] : agSomar(a, 4); const ma = AG_MESES[Number(a.slice(5, 7)) - 1], mb = AG_MESES[Number(b.slice(5, 7)) - 1];
+      return ma === mb ? `${Number(a.slice(8, 10))} – ${Number(b.slice(8, 10))} de ${ma} de ${b.slice(0, 4)}` : `${Number(a.slice(8, 10))} ${ma.slice(0, 3)} – ${Number(b.slice(8, 10))} ${mb.slice(0, 3)} ${b.slice(0, 4)}`; })();
+  // base filtrada por consultor
   const base = ag.consultor ? ag.itens.filter(c => c.Nome_Promotor === ag.consultor) : ag.itens;
-  const n = { "": base.length, pendente: 0, atrasada: 0, realizada: 0 };
-  base.forEach(c => { n[agStatus(c)]++; });
+  // seletor de dia
+  $("agDia").innerHTML = `<option value="">Semana toda (${base.length})</option>` + dias.map(d => `<option value="${d}">${AG_DOW[agW(d)]}, ${agBR(d)} (${base.filter(c => c.Data === d).length})</option>`).join("");
+  $("agDia").value = ag.unico && dias.includes(ag.data) ? ag.data : "";
+  // seletor de consultor
+  const cont = {}; ag.itens.forEach(c => { cont[c.Nome_Promotor] = (cont[c.Nome_Promotor] || 0) + 1; });
+  $("agCons").innerHTML = `<option value="">Todos os consultores (${ag.itens.length})</option>` + ag.nomes.map(n => `<option value="${esc(n)}">${esc(n)} (${cont[n] || 0})</option>`).join("");
+  $("agCons").value = ag.consultor;
+  $("agVista").value = ag.vista;
+  // resumo por status e legenda
+  const noDia = ag.unico ? base.filter(c => c.Data === ag.data) : base;
+  const n = { "": noDia.length, pendente: 0, atrasada: 0, realizada: 0 };
+  noDia.forEach(c => { n[agStatus(c)]++; });
   $("agKpis").innerHTML = [["", "Visitas", n[""]], ["pendente", "Pendentes", n.pendente], ["atrasada", "Atrasadas", n.atrasada], ["realizada", "Realizadas", n.realizada]]
-    .map(([k, t, v]) => `<button type="button" class="ag-kpi ${ag.status === k ? "ativo" : ""}" data-s="${k}"><b style="color:${AG_COR[k] || "var(--texto)"}">${v}</b><span>${t}</span></button>`).join("");
-  const lista = ag.status ? base.filter(c => agStatus(c) === ag.status) : base;
+    .map(([k, t, v]) => `<button type="button" class="ag-pill ${ag.status === k ? "ativo" : ""}" data-s="${k}"><b>${v}</b>${t}</button>`).join("");
+  $("agLeg").innerHTML = ag.nomes.filter(x => cont[x]).map(x => `<button type="button" data-c="${esc(x)}" class="${ag.consultor === x ? "ativo" : ""}"><i style="background:${agCorConsultor(x)}"></i>${esc(x)}</button>`).join("");
+  // eventos visíveis
+  let lista = noDia; if (ag.status) lista = lista.filter(c => agStatus(c) === ag.status);
+  if (ag.vista === "lista") { agDesenharLista(lista); return; }
+  agDesenharGrade(lista, ag.unico ? [ag.data] : dias);
+}
+function agDesenharGrade(lista, cols) {
+  let lo = 7, hi = 18;
+  ag.itens.forEach(c => { lo = Math.min(lo, Math.floor(agIni(c) / 60)); hi = Math.max(hi, Math.ceil(agFimMin(c) / 60)); });
+  hi = Math.min(hi, 24);
+  const horas = []; for (let h = lo; h < hi; h++) horas.push(h);
+  const alt = horas.length * AG_PX, hoje = agHoje(), agora = new Date(Date.now() - 3 * 3600 * 1000), minAgora = agora.getUTCHours() * 60 + agora.getUTCMinutes();
+  const cab = cols.map(d => `<div class="${d === hoje ? "hoje" : ""}"><span class="dow">${AG_DOW[agW(d)]}</span><span class="dn" data-d="${d}" title="Ver só este dia">${Number(d.slice(8, 10))}</span><span class="qtd">${lista.filter(c => c.Data === d).length} visita${lista.filter(c => c.Data === d).length === 1 ? "" : "s"}</span></div>`).join("");
+  const corpo = cols.map(d => {
+    const evs = agLayout(lista.filter(c => c.Data === d).map(c => ({ c, ini: agIni(c), fim: Math.max(agFimMin(c), agIni(c) + 20) })));
+    const blocos = evs.map(e => {
+      const c = e.c, top = (e.ini - lo * 60) / 60 * AG_PX, h = Math.max((e.fim - e.ini) / 60 * AG_PX - 2, 20), w = 100 / e.n;
+      const curto = h < 46 ? " curto" : "";
+      return `<button type="button" class="ag-ev st-${agStatus(c)}${curto}" data-id="${esc(c.Id)}" style="top:${top}px;height:${h}px;left:calc(${e.col * w}% + 2px);width:calc(${w}% - 4px);--cc:${agCorConsultor(c.Nome_Promotor)}" title="${esc(c.Cliente_Nome)} — ${esc(c.Nome_Promotor)}">
+        <b>${esc(c.Hora_Inicio)}${curto ? "" : " – " + agFim(c.Hora_Inicio, c.Duracao_Minutos)}</b><span class="c">${esc(c.Cliente_Nome)}</span><span class="s">${esc(c.Nome_Promotor)}${c.Assunto ? " · " + esc(c.Assunto) : ""}</span></button>`;
+    }).join("");
+    const linha = d === hoje && minAgora >= lo * 60 && minAgora <= hi * 60 ? `<div class="ag-agora" style="top:${(minAgora - lo * 60) / 60 * AG_PX}px"></div>` : "";
+    return `<div class="ag-col${agW(d) === 0 || agW(d) === 6 ? " fds" : ""}" style="height:${alt}px">${linha}${blocos}</div>`;
+  }).join("");
+  const vazio = lista.length ? "" : '<div class="vazio" style="margin:10px 0 0">Nenhuma visita neste filtro.</div>';
+  $("agLista").innerHTML = `<div class="ag-grade" id="agGrade"><div class="ag-gh" style="--nc:${cols.length}"><div></div>${cab}</div>
+    <div class="ag-gc" style="--nc:${cols.length}"><div class="ag-hrs">${horas.map(h => `<div>${String(h).padStart(2, "0")}:00</div>`).join("")}</div>${corpo}</div></div>${vazio}`;
+  const g = $("agGrade"); if (g && !g.dataset.rolou) { const primeiro = lista.length ? Math.min(...lista.map(agIni)) : 8 * 60; g.scrollTop = Math.max(0, (primeiro - lo * 60) / 60 * AG_PX - 30); }
+}
+function agDesenharLista(lista) {
   if (!lista.length) { $("agLista").innerHTML = '<div class="vazio">Nenhuma visita neste filtro.</div>'; return; }
   const porDia = {}; lista.forEach(c => { (porDia[c.Data] = porDia[c.Data] || []).push(c); });
   $("agLista").innerHTML = Object.keys(porDia).sort().map(dia => {
-    const itens = porDia[dia].sort((a, b) => String(a.Hora_Inicio).localeCompare(String(b.Hora_Inicio)) || String(a.Nome_Promotor).localeCompare(String(b.Nome_Promotor)));
-    return `<div class="ag-dia">${esc(agDiaSem(dia))}, ${agBR(dia)} <small>${itens.length} visita${itens.length === 1 ? "" : "s"}</small></div>` + itens.map(c => {
+    const itens = porDia[dia].sort((a, b) => agIni(a) - agIni(b) || String(a.Nome_Promotor).localeCompare(String(b.Nome_Promotor)));
+    return `<div class="ag-dia">${esc(agLongo(dia))} <small>${itens.length} visita${itens.length === 1 ? "" : "s"}</small></div>` + itens.map(c => {
       const st = agStatus(c);
-      const real = c.Realizada && c.Assunto_Realizado ? `<div class="ag-real ag-txt"><small>O que foi tratado (realizado)</small>${esc(c.Assunto_Realizado)}</div>` : "";
-      return `<div class="ag-card" style="--cs:${AG_COR[st]}"><div class="ag-topo"><span class="ag-hora">${esc(c.Hora_Inicio)} &agrave;s ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</span><span class="ag-sel">${AG_TXT[st]}</span></div>
-        <div class="ag-cli">${esc(c.Cliente_Nome)}</div>
-        <div class="ag-cons"><i style="background:${agCorConsultor(c.Nome_Promotor)}"></i>${esc(c.Nome_Promotor)} &middot; ${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}</div>
-        ${c.Cidade ? `<div class="ag-txt"><small>Cidade</small>${esc(c.Cidade)}</div>` : ""}<div class="ag-txt"><small>Assunto abordado</small>${esc(c.Assunto || "Sem descrição")}</div>${c.Produtos_Abordados ? `<div class="ag-txt"><small>Produtos abordados</small>${esc(c.Produtos_Abordados)}</div>` : ""}${real}</div>`;
+      const real = c.Realizada && c.Assunto_Realizado ? `<div class="t" style="margin-top:4px"><b>Realizado:</b> ${esc(c.Assunto_Realizado)}</div>` : "";
+      return `<button type="button" class="ag-lin" data-id="${esc(c.Id)}" style="--cc:${agCorConsultor(c.Nome_Promotor)};--cs:${AG_COR[st]}"><div class="h">${esc(c.Hora_Inicio)}<small>até ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</small></div>
+        <div><div class="cli">${esc(c.Cliente_Nome)}<span class="ag-tag">${AG_TXT[st]}</span></div>
+        <div class="m">${esc(c.Nome_Promotor)} &middot; ${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}${c.Cidade ? " &middot; " + esc(c.Cidade) : ""}</div>
+        <div class="t">${esc(c.Assunto || "Sem descrição")}${c.Produtos_Abordados ? " — " + esc(c.Produtos_Abordados) : ""}</div>${real}</div></button>`;
     }).join("");
   }).join("");
 }
-$("agModo").addEventListener("click", e => {
-  const b = e.target.closest("button[data-m]"); if (!b || b.dataset.m === ag.modo) return;
-  ag.modo = b.dataset.m;
-  document.querySelectorAll("#agModo button").forEach(x => x.classList.toggle("ativo", x === b));
-  ag.data = ag.modo === "semana" ? agSegunda(ag.data || agHoje()) : (agHoje() >= agSegunda(ag.data) && agHoje() <= agSomar(agSegunda(ag.data), 4) ? agHoje() : agSegunda(ag.data));
-  carregarAgenda();
-});
-$("agAnt").addEventListener("click", () => { ag.data = agSomar(ag.data, ag.modo === "semana" ? -7 : -1); carregarAgenda(); });
-$("agProx").addEventListener("click", () => { ag.data = agSomar(ag.data, ag.modo === "semana" ? 7 : 1); carregarAgenda(); });
-$("agHoje").addEventListener("click", () => { ag.data = ag.modo === "semana" ? agSegunda(agHoje()) : agHoje(); carregarAgenda(); });
-$("agQue").addEventListener("click", () => { ag.modo = "semana"; document.querySelectorAll("#agModo button").forEach(x => x.classList.toggle("ativo", x.dataset.m === "semana")); ag.data = agSomar(agSegunda(agHoje()), 7); carregarAgenda(); });
-setTimeout(() => { if (location.hash === "#agenda" && !modoVend) { const b = document.querySelector('#abas button[data-aba="agenda"]'); if (b && b.offsetParent) b.click(); } }, 1500);
-$("agConsultores").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (!b) return; ag.consultor = b.dataset.c; desenharAgenda(); });
+function agAbrirDetalhe(id) {
+  const c = ag.itens.find(x => String(x.Id) === String(id)); if (!c) return;
+  const st = agStatus(c), cor = agCorConsultor(c.Nome_Promotor);
+  $("agGaveta").style.setProperty("--cc", cor);
+  $("agGaveta").innerHTML = `<div class="gh"><button class="gx" type="button" data-fechar="1" aria-label="Fechar">&times;</button>
+      <h3>${esc(c.Cliente_Nome)}</h3>
+      <div class="quando">${esc(agLongo(c.Data))}<br>${esc(c.Hora_Inicio)} às ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</div>
+      <div style="margin-top:10px"><span class="ag-tag" style="--cs:${AG_COR[st]};margin:0">${AG_TXT[st]}</span></div></div>
+    <div class="gb">
+      <div class="lin"><small>Consultor</small><div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${cor};margin-right:6px"></i>${esc(c.Nome_Promotor)}</div></div>
+      <div class="lin"><small>Tipo de cliente</small><div>${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}</div></div>
+      ${c.Cidade ? `<div class="lin"><small>Cidade</small><div>${esc(c.Cidade)}</div></div>` : ""}
+      <div class="lin"><small>Assunto abordado</small><div>${esc(c.Assunto || "Sem descrição")}</div></div>
+      ${c.Produtos_Abordados ? `<div class="lin"><small>Produtos abordados</small><div>${esc(c.Produtos_Abordados)}</div></div>` : ""}
+      ${c.Realizada && c.Assunto_Realizado ? `<div class="real"><small style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo)">O que foi tratado (realizado)</small><div style="font-size:14.5px;line-height:1.5;white-space:pre-wrap">${esc(c.Assunto_Realizado)}</div></div>` : ""}
+    </div>`;
+  $("agVeu").classList.remove("oculto"); $("agGaveta").classList.remove("oculto");
+}
+function agFecharDetalhe() { $("agVeu").classList.add("oculto"); $("agGaveta").classList.add("oculto"); }
+function agPasso(dir) {
+  if (!ag.unico) { irParaDia(agSomar(agSegunda(ag.data), 7 * dir)); return; }
+  let d = agSomar(ag.data, dir); while (agW(d) === 0 || agW(d) === 6) d = agSomar(d, dir);
+  irParaDia(d);
+}
+$("agAnt").addEventListener("click", () => agPasso(-1));
+$("agProx").addEventListener("click", () => agPasso(1));
+$("agHoje").addEventListener("click", () => irParaDia(agHoje()));
+$("agDia").addEventListener("change", e => { if (e.target.value) { ag.unico = true; irParaDia(e.target.value); } else { ag.unico = false; desenharAgenda(); } });
+$("agCons").addEventListener("change", e => { ag.consultor = e.target.value; desenharAgenda(); });
+$("agVista").addEventListener("change", e => { ag.vista = e.target.value; desenharAgenda(); });
 $("agKpis").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (!b) return; ag.status = ag.status === b.dataset.s ? "" : b.dataset.s; desenharAgenda(); });
+$("agLeg").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (!b) return; ag.consultor = ag.consultor === b.dataset.c ? "" : b.dataset.c; desenharAgenda(); });
+$("agLista").addEventListener("click", e => {
+  const d = e.target.closest(".dn[data-d]"); if (d) { ag.unico = true; irParaDia(d.dataset.d); return; }
+  const ev = e.target.closest("[data-id]"); if (ev) agAbrirDetalhe(ev.dataset.id);
+});
+$("agVeu").addEventListener("click", agFecharDetalhe);
+$("agGaveta").addEventListener("click", e => { if (e.target.closest("[data-fechar]")) agFecharDetalhe(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") agFecharDetalhe(); });
+setTimeout(() => { if (location.hash === "#agenda" && !modoVend) { const b = document.querySelector('#abas button[data-aba="agenda"]'); if (b && b.offsetParent) b.click(); } }, 1500);
 function trocarAba(aba) {
   const d = aba === "despesas", m = aba === "metas", mp = aba === "mapa" && !modoVend, pt = aba === "portal" && !modoVend;
   const agb = aba === "agenda" && !modoVend;
