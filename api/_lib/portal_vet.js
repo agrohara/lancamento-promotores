@@ -5,7 +5,7 @@
 // chamada servidor-a-servidor ao Portal (Render) com a chave PORTAL_INTEGRACAO_KEY (nunca vai ao
 // navegador) -> devolve ao app os números + situação de cada meta (batida/no ritmo/atrasada).
 //
-//  GET  ?recurso=portal_vet&acao=vendedores[&ref=AAAA-MM-DD]        consultor: os dele | gestor: &consultor=NOME ou todos
+//  GET  ?recurso=portal_vet&acao=vendedores[&ref=AAAA-MM-DD][&periodo=mes|trimestre|semestre|ano]        consultor: os dele | gestor: &consultor=NOME ou todos
 //  GET  ?recurso=portal_vet&acao=vinculos                           gestor: vínculos + consultores + representantes do portal
 //  POST ?recurso=portal_vet&acao=vinculos {consultor, cod_reps[]}   gestor: substitui os vínculos do consultor
 //
@@ -58,6 +58,24 @@ function avaliarMeta(m, ref) {
   };
 }
 
+// Início do período (até a data de referência): mês, trimestre, semestre ou ano corrente da referência.
+const PERIODOS = { mes: "Mês", trimestre: "Trimestre", semestre: "Semestre", ano: "Ano" };
+function inicioDoPeriodo(periodo, ref) {
+  const a = ref.slice(0, 4), m = Number(ref.slice(5, 7));
+  if (periodo === "ano") return a + "-01-01";
+  if (periodo === "semestre") return a + (m <= 6 ? "-01-01" : "-07-01");
+  if (periodo === "trimestre") return a + "-" + String(Math.floor((m - 1) / 3) * 3 + 1).padStart(2, "0") + "-01";
+  return a + "-" + String(m).padStart(2, "0") + "-01";
+}
+function rotuloPeriodo(periodo, ref) {
+  const a = ref.slice(0, 4), m = Number(ref.slice(5, 7));
+  const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  if (periodo === "ano") return "Ano de " + a;
+  if (periodo === "semestre") return (m <= 6 ? "1º" : "2º") + " semestre de " + a;
+  if (periodo === "trimestre") return (Math.floor((m - 1) / 3) + 1) + "º trimestre de " + a;
+  return meses[m - 1].charAt(0).toUpperCase() + meses[m - 1].slice(1) + " de " + a;
+}
+
 async function tratarPortalVet(req, res, { usuario, ehGestor, supabase }) {
   const acao = String((req.query && req.query.acao) || "vendedores");
   try {
@@ -106,12 +124,15 @@ async function tratarPortalVet(req, res, { usuario, ehGestor, supabase }) {
       const refPedida = String((req.query && req.query.ref) || "");
       const ref = /^\d{4}-\d{2}-\d{2}$/.test(refPedida) && refPedida <= hojeBR() ? refPedida : hojeBR();
       if (!cods.length) { res.status(200).json({ referencia: ref, vendedores: [], semVinculo: true }); return; }
-      const chave = ref + "|" + cods.join(",");
+      const periodoPedido = String((req.query && req.query.periodo) || "mes");
+      const periodo = PERIODOS[periodoPedido] ? periodoPedido : "mes";
+      const ini = inicioDoPeriodo(periodo, ref);
+      const chave = ref + "|" + ini + "|" + cods.join(",");
       const c = CACHE.get(chave);
       let dados, cache = false;
       if (c && Date.now() - c.t < CACHE_MS) { dados = c.dados; cache = true; }
       else {
-        dados = await chamarPortal(`/integracao/vet/vendedores?cod_reps=${cods.join(",")}&ref=${ref}`);
+        dados = await chamarPortal(`/integracao/vet/vendedores?cod_reps=${cods.join(",")}&ref=${ref}&ini=${ini}`);
         CACHE.set(chave, { t: Date.now(), dados });
       }
       const vendedores = (dados.vendedores || []).map(v => ({
@@ -121,7 +142,7 @@ async function tratarPortalVet(req, res, { usuario, ehGestor, supabase }) {
         variacao: v.faturamento_mes_ano_anterior > 0 ? (v.faturamento_mes / v.faturamento_mes_ano_anterior - 1) * 100 : null,
         metas: (v.metas || []).map(m => avaliarMeta(m, dados.referencia || ref))
       }));
-      res.status(200).json({ referencia: dados.referencia || ref, periodoAnoAnterior: dados.periodo_ano_anterior, vendedores, cache });
+      res.status(200).json({ referencia: dados.referencia || ref, periodo, rotuloPeriodo: rotuloPeriodo(periodo, ref), inicioPeriodo: ini, periodoAnoAnterior: dados.periodo_ano_anterior, vendedores, cache });
       return;
     }
     res.status(400).json({ erro: "Ação desconhecida." });
