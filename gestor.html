@@ -1421,6 +1421,13 @@ $("ptSalvar").addEventListener("click", async () => {
     carregarNumerosPortal();
   } catch (e) { $("ptMsg").textContent = e.message; }
 });
+document.addEventListener("change", e => {
+  if (!e.target || e.target.id !== "eForma") return;
+  const f = e.target.value;
+  const mostra = (id, ok) => { const el = document.getElementById(id); if (el) el.hidden = !ok; };
+  mostra("eBlPix", f === "PIX"); mostra("eBlBanco", f === "TED/DOC");
+  mostra("eBlTit", f === "PIX" || f === "TED/DOC" || f === "CARTAO ALELO"); mostra("eBlCpf", f === "PIX" || f === "TED/DOC" || f === "CARTAO ALELO");
+});
 /* ---------- Agenda da equipe (leitura): grade de horários e lista, estilo Outlook/Google ---------- */
 const URL_AGENDA = "/api/agenda";
 // azul = pendente | verde = realizada | âmbar = a confirmar (o dia passou e ninguém confirmou) | vermelho = não realizada
@@ -1872,9 +1879,11 @@ function desenharDetalheDesp(l) {
         <div style="margin-top:12px;"><label for="eAcao" class="req">Ação</label><textarea id="eAcao" rows="2" maxlength="600">${esc(d.acao || "")}</textarea></div>
         <div style="margin-top:12px;"><label for="eAcordo" class="req">Tipo de acordo</label><textarea id="eAcordo" rows="4" maxlength="1000">${esc(d.tipoAcordo || "")}</textarea></div>
         <div class="lin" style="margin-top:12px;">
-          <div><label for="eCartao">Tem cartão ALELO?</label><select id="eCartao"><option value="0" ${d.cartaoPresente ? "" : "selected"}>Não</option><option value="1" ${d.cartaoPresente ? "selected" : ""}>Sim</option></select></div>
-          ${I("eTitular", "Nome do titular", d.titular, { max: 120 })}
-          ${I("eCpf", "CPF / CNPJ", d.cpfCnpj, { max: 30 })}
+          <div><label for="eForma">Forma de pagamento</label><select id="eForma">${[["", "Selecione..."], ["PIX", "PIX"], ["BOLETO", "Boleto"], ["TED/DOC", "TED / DOC"], ["CARTAO ALELO", "Cartão Alelo"]].map(([v, t]) => `<option value="${v}" ${(d.formaPagamento || (d.cartaoPresente ? "CARTAO ALELO" : "")) === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div id="eBlPix" ${(d.formaPagamento || "") === "PIX" ? "" : "hidden"}>${I("ePix", "Chave PIX", d.chavePix, { max: 140 })}</div>
+          <div id="eBlBanco" ${(d.formaPagamento || "") === "TED/DOC" ? "" : "hidden"}><label for="eBanco">Dados bancários</label><textarea id="eBanco" rows="2" maxlength="400" placeholder="Banco, agência, conta, tipo, titular">${esc(d.dadosBancarios || "")}</textarea></div>
+          <div id="eBlTit" ${((d.formaPagamento || (d.cartaoPresente ? "CARTAO ALELO" : "")) && d.formaPagamento !== "BOLETO") ? "" : "hidden"}>${I("eTitular", "Nome do titular", d.titular, { max: 120 })}</div>
+          <div id="eBlCpf" ${((d.formaPagamento || (d.cartaoPresente ? "CARTAO ALELO" : "")) && d.formaPagamento !== "BOLETO") ? "" : "hidden"}>${I("eCpf", "CPF / CNPJ", d.cpfCnpj, { max: 30 })}</div>
           <div><label for="eCentro">Centro de custo / verba</label><select id="eCentro">${centros.map(x => `<option ${x === cAtual ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
         </div>
         <div style="margin-top:12px;"><label for="eObs">Observação</label><input id="eObs" maxlength="600" value="${esc(d.observacao || "")}"></div>
@@ -1889,7 +1898,7 @@ function desenharDetalheDesp(l) {
     } else {
       const kv = [["Ação", d.acao], ["Consultor", d.consultor], ["Nome do cliente (fantasia)", d.nomeFantasia], ["Cliente (razão social)", d.cliente], ["Cidade da loja", d.cidadeLoja], ["Valor informado", moeda2(d.valor)], ["Centro de custo", d.centroCusto], ["Data da execução", dataBR(d.execucao)],
         ["Tipo de acordo", d.tipoAcordo], ["Brinde", d.brinde], ["Campanha", d.periodoIni ? dataBR(d.periodoIni) + " a " + dataBR(d.periodoFim || d.periodoIni) : ""],
-        ["Cartão ALELO", d.cartaoPresente ? "Sim" : "Não"], ["Titular / CPF-CNPJ", d.cartaoPresente ? (d.titular || "") + " · " + (d.cpfCnpj || "") : ""], ["Observação", d.observacao],
+        ["Forma de pagamento", ({ "PIX": "PIX", "BOLETO": "Boleto", "TED/DOC": "TED / DOC", "CARTAO ALELO": "Cartão Alelo" })[d.formaPagamento] || (d.cartaoPresente ? "Cartão Alelo" : "")], ["Chave PIX", d.chavePix], ["Dados bancários", d.dadosBancarios], ["Titular / CPF-CNPJ", d.titular || d.cpfCnpj ? (d.titular || "") + " · " + (d.cpfCnpj || "") : ""], ["Observação", d.observacao],
         ["Entrega", [e.endereco, e.numero, e.bairro, e.cidade].filter(Boolean).join(", ")], ["Recebedor / tel.", [e.recebedor, e.telefone].filter(Boolean).join(" · ")]]
         .filter(x => x[1]);
       corpo = `<dl class="dsp-kv">${kv.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>${blocoAnx}${ajustes}`;
@@ -2032,7 +2041,7 @@ document.addEventListener("click", async e => {
     if (!v("eAcordo")) { msg("Informe o tipo de acordo."); return; }
     if (numBR(v("eValor")) <= 0) { msg("Informe o valor."); return; }
     const dados = { acao: v("eAcao"), execucao: v("eExec"), consultor: v("eConsultor"), para: v("ePara"), valor: numBR(v("eValor")), brinde: v("eBrinde"), nomeFantasia: v("eFantasia"), cliente: v("eCliente"), cidadeLoja: v("eCidadeLoja"),
-      periodoIni: v("ePerIni"), periodoFim: v("ePerFim"), tipoAcordo: v("eAcordo"), cartaoPresente: v("eCartao") === "1", titular: v("eTitular"), cpfCnpj: v("eCpf"),
+      periodoIni: v("ePerIni"), periodoFim: v("ePerFim"), tipoAcordo: v("eAcordo"), formaPagamento: v("eForma"), cartaoPresente: v("eForma") === "CARTAO ALELO", chavePix: v("ePix"), dadosBancarios: v("eBanco"), titular: v("eTitular"), cpfCnpj: v("eCpf"),
       centroCusto: v("eCentro"), observacao: v("eObs"),
       entrega: { endereco: v("eEnd"), numero: v("eNum"), bairro: v("eBairro"), cidade: v("eCidade"), recebedor: v("eRec"), telefone: v("eTel") } };
     if (dspOcupado) return; dspOcupado = true; e.target.disabled = true;
