@@ -98,7 +98,11 @@ function planilhaCiModelo(sol, extra, emitente) {
     D12: d.nomeFantasia || "", D13: d.cliente || "", D14: d.cidadeLoja || "",
     D15: d.consultor || String(sol.promotor_nome || ""), D16: periodo,
     B20: d.tipoAcordo || "",
-    C23: d.cartaoPresente ? "SIM" : "NÃO", E23: valor, G23: d.observacao || "", C24: d.titular || "", H24: d.cpfCnpj || "",
+    B22: "03   PAGAMENTO", B23: "FORMA DE PAGAMENTO",
+    C23: ({ "PIX": "PIX", "BOLETO": "BOLETO", "TED/DOC": "TED / DOC", "CARTAO ALELO": "CARTÃO ALELO" })[d.formaPagamento] || (d.cartaoPresente ? "CARTÃO ALELO" : ""),
+    E23: valor,
+    G23: [d.observacao, d.chavePix ? "CHAVE PIX: " + d.chavePix : "", d.dadosBancarios ? "DADOS BANCÁRIOS: " + d.dadosBancarios : ""].filter(Boolean).join(" | "),
+    C24: d.titular || "", H24: d.cpfCnpj || "",
     C27: e.endereco || "", H27: e.numero || "", C28: e.bairro || "", G28: e.cidade || "", C29: e.recebedor || "", H29: e.telefone || "",
     D31: String(d.centroCusto || "PECUÁRIA").toUpperCase(), H31: emitente
   };

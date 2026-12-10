@@ -209,9 +209,15 @@ const PARA_CI_PADRAO = "ADELITA ARAUJO";
 
 // Campos obrigatórios da CI = os campos vermelhos do modelo oficial: Ação, Data da execução,
 // Consultor, Tipo de acordo e Valor, mais razão social e cidade da loja (para o gestor saber de qual loja é) e ao menos uma foto. Os demais são opcionais.
+const FORMAS_PGTO = ["PIX", "BOLETO", "TED/DOC", "CARTAO ALELO"];
+const ROTULO_PGTO = { "PIX": "PIX", "BOLETO": "BOLETO", "TED/DOC": "TED / DOC", "CARTAO ALELO": "CARTÃO ALELO" };
 function normalizarCi(d, rascunho, nomePromotor) {
   d = d || {};
-  const cartao = d.cartaoPresente === true || d.cartaoPresente === "SIM";
+  // Forma de pagamento (substitui o "Tem cartão ALELO?"). CI antiga: cartaoPresente=true vira CARTAO ALELO.
+  let forma = semAcento(txt(d.formaPagamento, 20)).toUpperCase().replace(/\s+/g, "");
+  forma = forma === "TED" || forma === "DOC" || forma === "TED/DOC" ? "TED/DOC" : forma === "CARTAOALELO" || forma === "ALELO" ? "CARTAO ALELO" : forma;
+  if (!FORMAS_PGTO.includes(forma)) forma = (d.cartaoPresente === true || d.cartaoPresente === "SIM") && !d.formaPagamento ? "CARTAO ALELO" : "";
+  const cartao = forma === "CARTAO ALELO";
   const valor = cent(numero(d.valor, "o valor", { min: rascunho ? 0 : 0.01, obrigatorio: !rascunho, max: 1e7 }));
   let consultor = txt(d.consultor, 120);
   if (!consultor || (nomePromotor && semAcento(consultor) === semAcento(nomePromotor))) consultor = nomePromotor ? nomeConsultor(nomePromotor) : consultor;
@@ -230,6 +236,9 @@ function normalizarCi(d, rascunho, nomePromotor) {
     periodoFim: dataIso(d.periodoFim, "o fim do período", false),
     tipoAcordo: txtLongo(d.tipoAcordo, 1000),
     cartaoPresente: cartao,
+    formaPagamento: forma,
+    chavePix: forma === "PIX" ? txt(d.chavePix, 140) : "",
+    dadosBancarios: forma === "TED/DOC" ? txtLongo(d.dadosBancarios, 400) : "",
     titular: txt(d.titular, 120),
     cpfCnpj: txt(d.cpfCnpj, 30),
     valor,
@@ -251,6 +260,9 @@ function normalizarCi(d, rascunho, nomePromotor) {
     if (!reg.cidadeLoja) falha("Informe a cidade da loja.");
     if (!reg.tipoAcordo) falha("Descreva o tipo de acordo.");
     if (!totalFotosCi(reg)) falha("Anexe ao menos uma foto (comprovante, nota, lista de presença ou foto do evento).");
+    if (!reg.formaPagamento) falha("Informe a forma de pagamento.");
+    if (forma === "PIX" && !reg.chavePix) falha("Informe a chave PIX.");
+    if (forma === "TED/DOC" && !reg.dadosBancarios) falha("Informe os dados bancários (banco, agência, conta).");
     if (cartao && !reg.titular) falha("Informe o nome do titular do cartão ALELO.");
   }
   return reg;
@@ -505,10 +517,10 @@ function planilhaCiSimples(sol, extra) {
   linhaLarga(8, "CLIENTE:", d.cliente);
   linhaLarga(9, "PERÍODO CAMPANHA (INÍCIO E TÉRMINO):", d.periodoIni ? `${br(d.periodoIni)} a ${br(d.periodoFim || d.periodoIni)}` : "", 30);
   linhaLarga(10, "TIPO DE ACORDO (detalhar o máximo possível):", d.tipoAcordo, Math.max(45, Math.ceil(d.tipoAcordo.length / 80) * 16));
-  linhaPar(11, "CARTÃO PRESENTE:", d.cartaoPresente ? "SIM" : "NÃO", "VALOR:", extra.valor);
+  linhaPar(11, "FORMA DE PAGAMENTO:", ROTULO_PGTO[d.formaPagamento] || (d.cartaoPresente ? "CARTÃO ALELO" : ""), "VALOR:", extra.valor);
   p.cel("F11", extra.valor, { borda: true, fmt: "moeda", b: true });
-  linhaPar(12, "NOME TITULAR CARTÃO:", d.titular, "CPF / CNPJ:", d.cpfCnpj);
-  linhaLarga(13, "OBSERVAÇÃO:", d.observacao, 30);
+  linhaPar(12, "NOME DO TITULAR:", d.titular, "CPF / CNPJ:", d.cpfCnpj);
+  linhaLarga(13, "OBSERVAÇÃO:", [d.observacao, d.chavePix ? "CHAVE PIX: " + d.chavePix : "", d.dadosBancarios ? "DADOS BANCÁRIOS: " + d.dadosBancarios : ""].filter(Boolean).join(" | "), 30);
   p.cel("B15", "DADOS PARA ENTREGA", { b: true, fill: "E8F0E8", borda: true, h: "center" }); p.mescla("B15:G15"); p.estiloIntervalo("B15:G15", { borda: true, fill: "E8F0E8" });
   linhaLarga(16, "ENDEREÇO:", d.entrega.endereco);
   linhaPar(17, "NÚMERO - COMPLEMENTO:", d.entrega.numero, "BAIRRO:", d.entrega.bairro);
@@ -879,7 +891,9 @@ async function tratarRdv(req, res, ctx) {
       const mud = [];
       const rot = { acao: "ação", execucao: "data da execução", consultor: "consultor", nomeFantasia: "nome fantasia", cidadeLoja: "cidade da loja", para: "destinatário", brinde: "brinde", cliente: "cliente", periodoIni: "início da campanha", periodoFim: "fim da campanha", tipoAcordo: "tipo de acordo", titular: "titular do cartão", cpfCnpj: "CPF/CNPJ", valor: "valor", observacao: "observação", centroCusto: "centro de custo" };
       Object.keys(rot).forEach(k => { if (String(d0[k] ?? "") !== String(novo[k] ?? "")) mud.push(rot[k]); });
-      if (!!d0.cartaoPresente !== !!novo.cartaoPresente) mud.push("cartão ALELO");
+      if (String(d0.formaPagamento || (d0.cartaoPresente ? "CARTAO ALELO" : "")) !== String(novo.formaPagamento || "")) mud.push("forma de pagamento");
+      if (String(d0.chavePix || "") !== String(novo.chavePix || "")) mud.push("chave PIX");
+      if (String(d0.dadosBancarios || "") !== String(novo.dadosBancarios || "")) mud.push("dados bancários");
       Object.keys(novo.entrega).forEach(k => { if (String(e0[k] || "") !== String(novo.entrega[k] || "")) mud.push("entrega (" + k + ")"); });
       const kb = b.kanban && typeof b.kanban === "object" ? b.kanban : {};
       const gk = {};
