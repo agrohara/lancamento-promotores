@@ -590,8 +590,12 @@
   .ag-ev:hover{z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.22);background:color-mix(in srgb,var(--cc) 24%,#fff);}
   .ag-ev b{display:block;font-size:11.5px;font-weight:800;white-space:nowrap;} .ag-ev .c{display:block;font-size:12.5px;font-weight:800;color:var(--cc);line-height:1.25;} .ag-ev .s{display:block;font-size:11.5px;color:var(--suave);line-height:1.3;}
   .ag-ev.curto{display:flex;gap:6px;align-items:baseline;} .ag-ev.curto b{display:inline;} .ag-ev.curto .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .ag-ev.curto .s{display:none;}
-  .ag-ev.st-realizada{background:color-mix(in srgb,var(--cc) 7%,#fff);opacity:.85;} .ag-ev.st-realizada .c::before{content:"\2713  ";color:#1f9d55;}
-  .ag-ev.st-atrasada{outline:2px solid #c0392b;outline-offset:-2px;}
+  .ag-ev.st-realizada .c::before{content:"\2713  ";}
+  .ag-ev.st-nao .c::before{content:"\2715  ";} .ag-ev.st-atrasada .c::before{content:"? ";}
+  .ag-pill i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--pc);} .ag-pill.ativo i{outline:1.5px solid #fff;}
+  .ag-hoje{border:0;background:var(--marca);color:#fff;border-radius:12px;min-height:44px;padding:0 26px;font-size:15px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 6px rgba(26,100,54,.35);margin-right:10px;}
+  .ag-hoje:hover{filter:brightness(1.1);} .ag-hoje.ativo{outline:3px solid #b7dcc4;}
+  .ag-sep{width:1px;align-self:stretch;background:var(--borda-forte);margin:2px 4px;}
   .ag-dia{margin:18px 0 6px;font-size:15px;font-weight:800;color:var(--marca);display:flex;gap:10px;align-items:baseline;}
   .ag-dia small{font-size:12px;color:var(--mudo);font-weight:700;}
   .ag-lin{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#fff;border:1px solid var(--borda);border-left:5px solid var(--cc);border-radius:12px;padding:10px 14px;margin:0 0 8px;cursor:pointer;width:100%;text-align:left;font:inherit;color:var(--texto);box-sizing:border-box;}
@@ -599,6 +603,10 @@
   .ag-lin .h{font-weight:800;font-size:14px;} .ag-lin .h small{display:block;font-size:11.5px;color:var(--mudo);font-weight:700;}
   .ag-lin .cli{font-weight:800;font-size:15px;color:var(--marca);} .ag-lin .m{font-size:12.5px;color:var(--suave);font-weight:700;margin:1px 0 3px;} .ag-lin .t{font-size:13.5px;line-height:1.45;white-space:pre-wrap;}
   .ag-tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:6px;color:var(--cs);background:color-mix(in srgb,var(--cs) 13%,#fff);}
+  .ag-cartao{border:1px solid var(--borda);border-radius:12px;padding:10px 14px 12px;margin:10px 0 0;background:#fff;}
+  .ag-cartao h4{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--marca);}
+  .ag-cartao.rep{background:#eef7f1;border-color:#cfe6d6;} .ag-cartao.nao{background:#fdecea;border-color:#f3c9c4;} .ag-cartao.nao h4{color:#c0392b;}
+  .ag-cartao .lin{margin:9px 0 0;} .ag-cartao .lin small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:1px;} .ag-cartao .lin div{font-size:14px;line-height:1.5;white-space:pre-wrap;}
   .ag-veu{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:190;} 
   .ag-gaveta{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.2);z-index:200;overflow:auto;}
   .ag-gaveta .gh{padding:20px 22px 16px;border-top:6px solid var(--cc);position:relative;}
@@ -832,7 +840,7 @@
     <div id="agErro" class="aviso oculto" role="alert"></div>
     <div class="ag-tool">
       <div class="ag-nav">
-        <button id="agHoje" class="ag-hojeb" type="button">Hoje</button>
+        <button id="agHoje" class="ag-hoje" type="button" title="Ver as visitas de hoje">Hoje</button>
         <button id="agAnt" type="button" aria-label="Anterior">&#8249;</button>
         <button id="agProx" type="button" aria-label="Próximo">&#8250;</button>
       </div>
@@ -1415,8 +1423,9 @@ $("ptSalvar").addEventListener("click", async () => {
 });
 /* ---------- Agenda da equipe (leitura): grade de horários e lista, estilo Outlook/Google ---------- */
 const URL_AGENDA = "/api/agenda";
-const AG_COR = { pendente: "#2f6fb0", atrasada: "#c0392b", realizada: "#1f9d55" };
-const AG_TXT = { pendente: "Pendente", atrasada: "Atrasada", realizada: "Realizada" };
+// azul = pendente | verde = realizada | âmbar = a confirmar (o dia passou e ninguém confirmou) | vermelho = não realizada
+const AG_COR = { pendente: "#2f6fb0", atrasada: "#d98a00", realizada: "#1f9d55", nao: "#c0392b" };
+const AG_TXT = { pendente: "Pendente", atrasada: "A confirmar", realizada: "Realizada", nao: "Não realizada" };
 const AG_PALETA = ["#1f77b4", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#a6761d", "#17becf", "#8c564b", "#e6ab02", "#666666", "#b2182b", "#2c7fb8"];
 const AG_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const AG_DOW = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -1429,7 +1438,7 @@ const agW = iso => new Date(iso + "T12:00:00Z").getUTCDay();
 const agBR = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 const agDiaSem = iso => ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"][agW(iso)];
 const agLongo = iso => `${agDiaSem(iso)}, ${Number(iso.slice(8, 10))} de ${AG_MESES[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`;
-const agStatus = c => c.Realizada ? "realizada" : (String(c.Data) < agHoje() ? "atrasada" : "pendente");
+const agStatus = c => c.Realizada ? "realizada" : (c.Nao_Realizada ? "nao" : (String(c.Data) < agHoje() ? "atrasada" : "pendente"));
 const agMin = h => { const p = String(h || "0:0").split(":").map(Number); return (p[0] || 0) * 60 + (p[1] || 0); };
 const agHM = t => String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
 const agIni = c => agMin(c.Hora_Inicio);
@@ -1487,11 +1496,12 @@ function desenharAgenda() {
   $("agVista").value = ag.vista;
   // resumo por status e legenda
   const noDia = ag.unico ? base.filter(c => c.Data === ag.data) : base;
-  const n = { "": noDia.length, pendente: 0, atrasada: 0, realizada: 0 };
+  const n = { "": noDia.length, pendente: 0, atrasada: 0, realizada: 0, nao: 0 };
   noDia.forEach(c => { n[agStatus(c)]++; });
-  $("agKpis").innerHTML = [["", "Visitas", n[""]], ["pendente", "Pendentes", n.pendente], ["atrasada", "Atrasadas", n.atrasada], ["realizada", "Realizadas", n.realizada]]
-    .map(([k, t, v]) => `<button type="button" class="ag-pill ${ag.status === k ? "ativo" : ""}" data-s="${k}"><b>${v}</b>${t}</button>`).join("");
-  $("agLeg").innerHTML = ag.nomes.filter(x => cont[x]).map(x => `<button type="button" data-c="${esc(x)}" class="${ag.consultor === x ? "ativo" : ""}"><i style="background:${agCorConsultor(x)}"></i>${esc(x)}</button>`).join("");
+  $("agKpis").innerHTML = [["", "Visitas", n[""]], ["pendente", "Pendentes", n.pendente], ["atrasada", "A confirmar", n.atrasada], ["realizada", "Realizadas", n.realizada], ["nao", "Não realizadas", n.nao]]
+    .map(([k, t, v]) => `<button type="button" class="ag-pill ${ag.status === k ? "ativo" : ""}" data-s="${k}" style="--pc:${AG_COR[k] || "#888"}">${k ? "<i></i>" : ""}<b>${v}</b>${t}</button>`).join("");
+  $("agLeg").innerHTML = "";
+  $("agHoje").classList.toggle("ativo", ag.unico && ag.data === agHoje());
   // eventos visíveis
   let lista = noDia; if (ag.status) lista = lista.filter(c => agStatus(c) === ag.status);
   if (ag.vista === "lista") { agDesenharLista(lista); return; }
@@ -1509,8 +1519,8 @@ function agDesenharGrade(lista, cols) {
     const blocos = evs.map(e => {
       const c = e.c, top = (e.ini - lo * 60) / 60 * AG_PX, h = Math.max((e.fim - e.ini) / 60 * AG_PX - 2, 20), w = 100 / e.n;
       const curto = h < 46 ? " curto" : "";
-      return `<button type="button" class="ag-ev st-${agStatus(c)}${curto}" data-id="${esc(c.Id)}" style="top:${top}px;height:${h}px;left:calc(${e.col * w}% + 2px);width:calc(${w}% - 4px);--cc:${agCorConsultor(c.Nome_Promotor)}" title="${esc(c.Cliente_Nome)} — ${esc(c.Nome_Promotor)}">
-        <b>${esc(c.Hora_Inicio)}${curto ? "" : " – " + agFim(c.Hora_Inicio, c.Duracao_Minutos)}</b><span class="c">${esc(c.Cliente_Nome)}</span><span class="s">${esc(c.Nome_Promotor)}${c.Assunto ? " · " + esc(c.Assunto) : ""}</span></button>`;
+      return `<button type="button" class="ag-ev st-${agStatus(c)}${curto}" data-id="${esc(c.Id)}" style="top:${top}px;height:${h}px;left:calc(${e.col * w}% + 2px);width:calc(${w}% - 4px);--cc:${AG_COR[agStatus(c)]}" title="${esc(c.Cliente_Nome)} — ${esc(c.Nome_Promotor)}">
+        <b>${esc(c.Hora_Inicio)}${curto ? "" : " – " + agFim(c.Hora_Inicio, c.Duracao_Minutos)}</b><span class="c">${esc(c.Cliente_Nome)}</span><span class="s">${esc(c.Nome_Promotor)} &middot; ${esc(c.Tipo_Assunto || c.Assunto || "")}</span></button>`;
     }).join("");
     const linha = d === hoje && minAgora >= lo * 60 && minAgora <= hi * 60 ? `<div class="ag-agora" style="top:${(minAgora - lo * 60) / 60 * AG_PX}px"></div>` : "";
     return `<div class="ag-col${agW(d) === 0 || agW(d) === 6 ? " fds" : ""}" style="height:${alt}px">${linha}${blocos}</div>`;
@@ -1520,6 +1530,14 @@ function agDesenharGrade(lista, cols) {
     <div class="ag-gc" style="--nc:${cols.length}"><div class="ag-hrs">${horas.map(h => `<div>${String(h).padStart(2, "0")}:00</div>`).join("")}</div>${corpo}</div></div>${vazio}`;
   const g = $("agGrade"); if (g && !g.dataset.rolou) { const primeiro = lista.length ? Math.min(...lista.map(agIni)) : 8 * 60; g.scrollTop = Math.max(0, (primeiro - lo * 60) / 60 * AG_PX - 30); }
 }
+function agCartoes(c) {
+  const objetivo = c.Tipo_Assunto || c.Assunto || "", detalhes = c.Assunto && c.Assunto !== objetivo ? c.Assunto : "";
+  const l = (r, t) => t ? `<div class="lin"><small>${r}</small><div>${esc(t)}</div></div>` : "";
+  let h = `<div class="ag-cartao"><h4>Planejamento da visita</h4>${l("Objetivo", objetivo)}${l("Com quem vai falar", c.Contato)}${l("Produto(s) a prospectar", c.Produtos_Abordados)}${l("Detalhes", detalhes)}</div>`;
+  if (c.Realizada) h += `<div class="ag-cartao rep"><h4>Report da visita</h4>${c.Assunto_Realizado ? `<div class="lin"><div>${esc(c.Assunto_Realizado)}</div></div>` : '<div class="lin"><div>Sem report.</div></div>'}</div>`;
+  if (c.Nao_Realizada) h += `<div class="ag-cartao nao"><h4>Visita não realizada</h4><div class="lin"><small>Motivo</small><div>${esc(c.Motivo_Nao_Realizada || "Sem motivo informado.")}</div></div></div>`;
+  return h;
+}
 function agDesenharLista(lista) {
   if (!lista.length) { $("agLista").innerHTML = '<div class="vazio">Nenhuma visita neste filtro.</div>'; return; }
   const porDia = {}; lista.forEach(c => { (porDia[c.Data] = porDia[c.Data] || []).push(c); });
@@ -1527,29 +1545,25 @@ function agDesenharLista(lista) {
     const itens = porDia[dia].sort((a, b) => agIni(a) - agIni(b) || String(a.Nome_Promotor).localeCompare(String(b.Nome_Promotor)));
     return `<div class="ag-dia">${esc(agLongo(dia))} <small>${itens.length} visita${itens.length === 1 ? "" : "s"}</small></div>` + itens.map(c => {
       const st = agStatus(c);
-      const real = c.Realizada && c.Assunto_Realizado ? `<div class="t" style="margin-top:4px"><b>Realizado:</b> ${esc(c.Assunto_Realizado)}</div>` : "";
-      return `<button type="button" class="ag-lin" data-id="${esc(c.Id)}" style="--cc:${agCorConsultor(c.Nome_Promotor)};--cs:${AG_COR[st]}"><div class="h">${esc(c.Hora_Inicio)}<small>até ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</small></div>
+      return `<button type="button" class="ag-lin" data-id="${esc(c.Id)}" style="--cc:${AG_COR[st]};--cs:${AG_COR[st]}"><div class="h">${esc(c.Hora_Inicio)}<small>até ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</small></div>
         <div><div class="cli">${esc(c.Cliente_Nome)}<span class="ag-tag">${AG_TXT[st]}</span></div>
         <div class="m">${esc(c.Nome_Promotor)} &middot; ${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}${c.Cidade ? " &middot; " + esc(c.Cidade) : ""}</div>
-        <div class="t">${esc(c.Assunto || "Sem descrição")}${c.Produtos_Abordados ? " — " + esc(c.Produtos_Abordados) : ""}</div>${real}</div></button>`;
+        ${agCartoes(c)}</div></button>`;
     }).join("");
   }).join("");
 }
 function agAbrirDetalhe(id) {
   const c = ag.itens.find(x => String(x.Id) === String(id)); if (!c) return;
-  const st = agStatus(c), cor = agCorConsultor(c.Nome_Promotor);
+  const st = agStatus(c), cor = AG_COR[st];
   $("agGaveta").style.setProperty("--cc", cor);
   $("agGaveta").innerHTML = `<div class="gh"><button class="gx" type="button" data-fechar="1" aria-label="Fechar">&times;</button>
       <h3>${esc(c.Cliente_Nome)}</h3>
       <div class="quando">${esc(agLongo(c.Data))}<br>${esc(c.Hora_Inicio)} às ${agFim(c.Hora_Inicio, c.Duracao_Minutos)} &middot; ${agDur(c.Duracao_Minutos)}</div>
       <div style="margin-top:10px"><span class="ag-tag" style="--cs:${AG_COR[st]};margin:0">${AG_TXT[st]}</span></div></div>
     <div class="gb">
-      <div class="lin"><small>Consultor</small><div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${cor};margin-right:6px"></i>${esc(c.Nome_Promotor)}</div></div>
-      <div class="lin"><small>Tipo de cliente</small><div>${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}</div></div>
-      ${c.Cidade ? `<div class="lin"><small>Cidade</small><div>${esc(c.Cidade)}</div></div>` : ""}
-      <div class="lin"><small>Assunto abordado</small><div>${esc(c.Assunto || "Sem descrição")}</div></div>
-      ${c.Produtos_Abordados ? `<div class="lin"><small>Produtos abordados</small><div>${esc(c.Produtos_Abordados)}</div></div>` : ""}
-      ${c.Realizada && c.Assunto_Realizado ? `<div class="real"><small style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo)">O que foi tratado (realizado)</small><div style="font-size:14.5px;line-height:1.5;white-space:pre-wrap">${esc(c.Assunto_Realizado)}</div></div>` : ""}
+      <div class="lin"><small>Consultor</small><div>${esc(c.Nome_Promotor)}</div></div>
+      <div class="lin"><small>Cliente</small><div>${c.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda"}${c.Cidade ? " &middot; " + esc(c.Cidade) : ""}</div></div>
+      ${agCartoes(c)}
     </div>`;
   $("agVeu").classList.remove("oculto"); $("agGaveta").classList.remove("oculto");
 }
@@ -1561,7 +1575,7 @@ function agPasso(dir) {
 }
 $("agAnt").addEventListener("click", () => agPasso(-1));
 $("agProx").addEventListener("click", () => agPasso(1));
-$("agHoje").addEventListener("click", () => irParaDia(agHoje()));
+$("agHoje").addEventListener("click", () => { ag.unico = true; irParaDia(agHoje()); });
 $("agDia").addEventListener("change", e => { if (e.target.value) { ag.unico = true; irParaDia(e.target.value); } else { ag.unico = false; desenharAgenda(); } });
 $("agCons").addEventListener("change", e => { ag.consultor = e.target.value; desenharAgenda(); });
 $("agVista").addEventListener("change", e => { ag.vista = e.target.value; desenharAgenda(); });

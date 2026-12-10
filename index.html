@@ -664,6 +664,17 @@
   .agenda-bloco-atrasada .agenda-bloco-hora,.agenda-bloco-atrasada .agenda-bloco-selo{color:var(--c-erro);}
   .agenda-bloco-realizada{background:var(--c-ok-fundo);border-left-color:var(--c-ok);}
   .agenda-bloco-realizada .agenda-bloco-hora,.agenda-bloco-realizada .agenda-bloco-selo,.agenda-bloco-realizada .agenda-bloco-cliente{color:var(--c-ok);}
+  /* status: azul = pendente | verde = realizada | âmbar = a confirmar (passou do dia) | vermelho = não realizada */
+  .agenda-bloco-atrasada{background:#fff6e0;border-left-color:#d98a00;}
+  .agenda-bloco-atrasada .agenda-bloco-hora,.agenda-bloco-atrasada .agenda-bloco-selo{color:#a96800;}
+  .agenda-bloco-nao{background:#fdecea;border-left-color:#c0392b;}
+  .agenda-bloco-nao .agenda-bloco-hora,.agenda-bloco-nao .agenda-bloco-selo,.agenda-bloco-nao .agenda-bloco-cliente{color:#c0392b;}
+  .agenda-detalhe .ad-card{border:1px solid #dfe5e1;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff;}
+  .agenda-detalhe .ad-card h4{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#1A6436;}
+  .agenda-detalhe .ad-card.ad-report{background:#eef7f1;border-color:#cfe6d6;} .agenda-detalhe .ad-card.ad-nao{background:#fdecea;border-color:#f3c9c4;} .agenda-detalhe .ad-card.ad-nao h4{color:#c0392b;}
+  .agenda-detalhe .ad-card .ad-rot:first-of-type{margin-top:0;}
+  .confirma-opcoes{display:flex;gap:8px;margin:0 0 12px;} .confirma-opcoes button{flex:1;min-height:48px;border:2px solid #c3ccc5;background:#fff;border-radius:12px;font-weight:800;font-size:14px;color:#4f5b54;cursor:pointer;font-family:inherit;}
+  .confirma-opcoes button.sim.ativo{background:#1f9d55;border-color:#1f9d55;color:#fff;} .confirma-opcoes button.nao.ativo{background:#c0392b;border-color:#c0392b;color:#fff;}
   .agenda-bloco-cliente{font-size:12.5px;}
   .agenda-bloco-hora{font-size:11px;font-weight:700;}
   .agenda-dia-btn.hoje{border-color:var(--acao);box-shadow:inset 0 0 0 1px var(--acao);}
@@ -1680,7 +1691,7 @@
       </div>
     </div>
 
-    <label for="inputAgendaTipoAssunto">Assunto abordado <span style="color:var(--vermelho);">*</span></label>
+    <label for="inputAgendaTipoAssunto">Objetivo da visita <span style="color:var(--vermelho);">*</span></label>
     <select id="inputAgendaTipoAssunto">
       <option value="">Selecione...</option>
       <option value="Visita técnica">Visita técnica</option>
@@ -1694,11 +1705,14 @@
       <option value="Outro">Outro</option>
     </select>
 
-    <label for="inputAgendaProdutos">Produtos abordados no cliente <span style="color:var(--vermelho);">*</span></label>
-    <textarea id="inputAgendaProdutos" required rows="2" placeholder="Quais produtos serão abordados nesse cliente (obrigatório)..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
+    <label for="inputAgendaContato">Com quem vai falar <span style="color:var(--vermelho);">*</span></label>
+    <input type="text" id="inputAgendaContato" autocomplete="off" placeholder="Pessoa responsável pelo atendimento (obrigatório)">
 
-    <label for="inputAgendaAssunto">O que será tratado? <span style="color:var(--vermelho);">*</span></label>
-    <textarea id="inputAgendaAssunto" required rows="2" placeholder="Descreva o que será tratado nessa visita (obrigatório)..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
+    <label for="inputAgendaProdutos">Produto(s) a prospectar <span style="color:var(--vermelho);">*</span></label>
+    <textarea id="inputAgendaProdutos" required rows="2" placeholder="Quais produtos serão apresentados/prospectados (obrigatório)..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
+
+    <label for="inputAgendaAssunto">Detalhes da visita <span style="color:var(--mudo);font-weight:600;">(opcional)</span></label>
+    <textarea id="inputAgendaAssunto" rows="2" placeholder="Descreva o que pretende tratar nessa visita..." style="width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--cinza-borda);border-radius:10px;resize:vertical;margin-bottom:14px;"></textarea>
 
     <button class="btn" id="btnSalvarAgenda" type="button">Salvar</button>
     <button class="btn btn-secundario" id="btnAdicionarOutraVisitaAgenda" type="button" style="margin-top:8px;">+ Adicionar outra visita</button>
@@ -1730,12 +1744,16 @@
   <div class="folha">
     <div class="folha-alca"></div>
     <div class="folha-titulo">
-      <span id="folhaRealizarAgendaTitulo">Visita realizada</span>
+      <span id="folhaRealizarAgendaTitulo">Confirmar visita</span>
       <button class="folha-fechar" id="btnFecharFolhaRealizarAgenda" type="button">✕</button>
     </div>
     <div class="msg msg-erro oculto" id="folhaRealizarAgendaErro"></div>
-    <label for="inputAgendaAssuntoRealizado">O que foi tratado?</label>
-    <textarea id="inputAgendaAssuntoRealizado" required rows="2" class="folha-realizar-assunto" placeholder="Descreva o que realmente foi tratado nessa visita..."></textarea>
+    <div class="confirma-opcoes" id="confirmaOpcoes">
+      <button type="button" class="sim ativo" data-v="sim">Foi realizada</button>
+      <button type="button" class="nao" data-v="nao">Não foi realizada</button>
+    </div>
+    <label for="inputAgendaAssuntoRealizado" id="lblAgendaReport">O que aconteceu na visita? (report)</label>
+    <textarea id="inputAgendaAssuntoRealizado" required rows="3" class="folha-realizar-assunto" placeholder="Com quem falou, o que foi tratado, resultado e próximos passos..."></textarea>
     <button class="btn" id="btnSalvarRealizarAgenda" type="button">Salvar</button>
     <button class="btn btn-secundario" id="btnSalvarRealizarEAgendarProxima" type="button" style="margin-top:8px;">Salvar e agendar próxima visita</button>
   </div>
@@ -2208,12 +2226,14 @@ function agendaCorPromotor(nome) {
 // ninguém marcou) > pendente (azul, padrão — ainda vai acontecer ou é hoje).
 function agendaClasseStatus(c) {
   if (c.Realizada) return "agenda-bloco-realizada";
-  if (String(c.Data) < hojeISO()) return "agenda-bloco-atrasada";
+  if (c.Nao_Realizada) return "agenda-bloco-nao";
+  if (String(c.Data) < hojeISO()) return "agenda-bloco-atrasada"; // passou e ninguém confirmou: "a confirmar" (âmbar)
   return "agenda-bloco-pendente";
 }
 function agendaSeloStatus(c) {
   if (c.Realizada) return "✓";
-  if (String(c.Data) < hojeISO()) return "!";
+  if (c.Nao_Realizada) return "✕";
+  if (String(c.Data) < hojeISO()) return "?";
   return "";
 }
 
@@ -2312,7 +2332,7 @@ function agendaMontarColunaGrade(compromissos, { onClickVazio, onClickBloco, mos
       <div class="agenda-bloco-hora">${selo ? `<span class="agenda-bloco-selo">${selo}</span> ` : ""}${agendaEsc(c.Hora_Inicio)} · ${agendaFormatarDuracao(c.Duracao_Minutos)}</div>
       <div class="agenda-bloco-cliente">${agendaEsc(c.Cliente_Nome)}</div>
       ${mostrarPromotor ? `<div class="agenda-bloco-promotor"><span class="agenda-bloco-dot" style="background:${agendaCorPromotor(c.Nome_Promotor)}"></span>${agendaEsc(c.Nome_Promotor)}</div>` : ""}
-      <div class="agenda-bloco-assunto">${agendaEsc(c.Realizada && c.Assunto_Realizado ? c.Assunto_Realizado : c.Assunto)}</div>`;
+      <div class="agenda-bloco-assunto">${agendaEsc(c.Realizada && c.Assunto_Realizado ? c.Assunto_Realizado : (c.Nao_Realizada && c.Motivo_Nao_Realizada ? "Não realizada: " + c.Motivo_Nao_Realizada : c.Assunto))}</div>`;
     if (onClickBloco) bloco.addEventListener("click", e => { e.stopPropagation(); onClickBloco(c); });
     corpo.appendChild(bloco);
   });
@@ -7716,9 +7736,14 @@ document.getElementById("btnExportarExcel").addEventListener("click", async () =
       Data: c.Data,
       Hora_Inicio: c.Hora_Inicio,
       Duracao_Horas: c.Duracao_Minutos ? (c.Duracao_Minutos / 60) : "",
-      Assunto_Planejado: c.Assunto,
-      Realizada: c.Realizada ? "Sim" : "Não",
-      Assunto_Realizado: c.Assunto_Realizado || ""
+      Cidade: c.Cidade || "",
+      Objetivo: c.Tipo_Assunto || c.Assunto,
+      Com_Quem_Vai_Falar: c.Contato || "",
+      Produtos_A_Prospectar: c.Produtos_Abordados || "",
+      Detalhes: c.Assunto && c.Assunto !== c.Tipo_Assunto ? c.Assunto : "",
+      Situacao: c.Realizada ? "Realizada" : (c.Nao_Realizada ? "Não realizada" : (c.Data < hojeISO() ? "A confirmar" : "Pendente")),
+      Report_da_Visita: c.Realizada ? (c.Assunto_Realizado || "") : "",
+      Motivo_Nao_Realizada: c.Motivo_Nao_Realizada || ""
     })).sort((a, b) => (a.Data + a.Hora_Inicio).localeCompare(b.Data + b.Hora_Inicio));
 
     const resumoPivot = montarPivotRevendaSemana(pedidos);
@@ -7945,6 +7970,8 @@ function abrirFolhaAgenda(prefill) {
   document.getElementById("inputAgendaTipoAssunto").value = (prefill && prefill.Tipo_Assunto) || "";
   document.getElementById("inputAgendaCidade").value = (prefill && prefill.Cidade) || "";
   document.getElementById("inputAgendaProdutos").value = (prefill && prefill.Produtos_Abordados) || "";
+  document.getElementById("inputAgendaContato").value = (prefill && prefill.Contato) || "";
+  document.getElementById("inputAgendaAssunto").value = (prefill && prefill.Assunto && prefill.Assunto !== prefill.Tipo_Assunto) ? prefill.Assunto : "";
   agendaAtualizarCidadeBox();
   document.getElementById("inputAgendaAssunto").value = (prefill && prefill.Assunto) || "";
   document.getElementById("agendaSugestoesCliente").classList.add("oculto");
@@ -8032,7 +8059,9 @@ async function salvarCompromissoAgenda(manterAberto) {
   const tipoAssunto = document.getElementById("inputAgendaTipoAssunto").value;
   const cidade = document.getElementById("inputAgendaCidade").value.trim();
   const produtos = document.getElementById("inputAgendaProdutos").value.trim();
-  const assunto = tipoAssunto;
+  const detalhes = document.getElementById("inputAgendaAssunto").value.trim();
+  const contato = document.getElementById("inputAgendaContato").value.trim();
+  const assunto = detalhes || tipoAssunto;
 
   const erro = msg => { erroEl.textContent = msg; erroEl.classList.remove("oculto"); };
   if (!cliente || !data) return erro("Preencha cliente e data.");
@@ -8040,10 +8069,11 @@ async function salvarCompromissoAgenda(manterAberto) {
   if (!/^\d{2}:\d{2}$/.test(hora) || !/^\d{2}:\d{2}$/.test(fim)) return erro("Informe o horário de início e de fim.");
   const duracaoMin = agendaMinutosEntre(hora, fim);
   if (duracaoMin <= 0) return erro("O horário de fim deve ser depois do início.");
-  if (!tipoAssunto) return erro("Selecione o assunto abordado.");
+  if (!tipoAssunto) return erro("Selecione o objetivo da visita.");
+  if (!contato) return erro("Informe com quem você vai falar.");
   if (!produtos) {
     marcarCampoInvalido("inputAgendaProdutos", "Descreva os produtos abordados.");
-    return erro("Descreva os produtos abordados no cliente — campo obrigatório.");
+    return erro("Informe o(s) produto(s) a prospectar — campo obrigatório.");
   }
 
   const corpo = {
@@ -8055,7 +8085,8 @@ async function salvarCompromissoAgenda(manterAberto) {
     Assunto: assunto,
     Tipo_Assunto: tipoAssunto,
     Cidade: agendaTipoClienteEscolhido === "revenda" ? cidade : "",
-    Produtos_Abordados: produtos
+    Produtos_Abordados: produtos,
+    Contato: contato
   };
 
   try {
@@ -8074,6 +8105,8 @@ async function salvarCompromissoAgenda(manterAberto) {
       document.getElementById("inputAgendaTipoAssunto").value = "";
       document.getElementById("inputAgendaCidade").value = "";
       document.getElementById("inputAgendaProdutos").value = "";
+      document.getElementById("inputAgendaContato").value = "";
+      document.getElementById("inputAgendaAssunto").value = "";
       document.getElementById("folhaAgendaTitulo").textContent = "Nova visita";
     } else {
       fecharFolhaAgenda();
@@ -8104,23 +8137,32 @@ function abrirFolhaAcoesAgenda(compromisso) {
   if (compromisso.Realizada) {
     badge.className = "agenda-status agenda-status-aberta";
     badge.textContent = "✓ Realizada";
-  } else if (String(compromisso.Data) < hojeISO()) {
+  } else if (compromisso.Nao_Realizada) {
     badge.className = "agenda-status agenda-status-travada";
-    badge.textContent = "Atrasada — ainda não marcada como feita";
-  } else {
+    badge.textContent = "✕ Não realizada";
+  } else if (String(compromisso.Data) < hojeISO()) {
     badge.className = "agenda-status agenda-status-perto";
+    badge.textContent = "A confirmar — foi realizada?";
+  } else {
+    badge.className = "agenda-status";
+    badge.style.cssText = "margin-bottom:10px;display:inline-flex;background:#e6f0fb;color:#2f6fb0;";
     badge.textContent = "Pendente";
   }
+  if (compromisso.Realizada || compromisso.Nao_Realizada || String(compromisso.Data) < hojeISO()) badge.style.cssText = "margin-bottom:10px;display:inline-flex;";
   const det = document.getElementById("folhaAcoesAgendaDetalhe");
   const dd = compromisso.Data ? agendaEsc(compromisso.Data.slice(8, 10) + "/" + compromisso.Data.slice(5, 7) + "/" + compromisso.Data.slice(0, 4)) : "";
-  det.innerHTML = `<div class="ad-meta">${compromisso.Nome_Promotor ? agendaEsc(compromisso.Nome_Promotor) + " · " : ""}${dd} · ${agendaEsc(compromisso.Hora_Inicio)} às ${agendaSomarMinutos(compromisso.Hora_Inicio, compromisso.Duracao_Minutos || 60)} · ${agendaFormatarDuracao(compromisso.Duracao_Minutos)}${compromisso.Tipo_Cliente ? " · " + (compromisso.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda") : ""}</div>
-    ${compromisso.Cidade ? `<div class="ad-rot">Cidade</div><div class="ad-txt">${agendaEsc(compromisso.Cidade)}</div>` : ""}
-    <div class="ad-rot">Assunto abordado</div><div class="ad-txt">${agendaEsc(compromisso.Assunto || "Sem descrição")}</div>
-    ${compromisso.Produtos_Abordados ? `<div class="ad-rot">Produtos abordados</div><div class="ad-txt">${agendaEsc(compromisso.Produtos_Abordados)}</div>` : ""}
-    ${compromisso.Realizada && compromisso.Assunto_Realizado ? `<div class="ad-real"><div class="ad-rot" style="margin-top:0;">O que foi tratado</div><div class="ad-txt">${agendaEsc(compromisso.Assunto_Realizado)}</div></div>` : ""}`;
-  document.getElementById("btnAgendaMarcarRealizada").textContent = compromisso.Realizada
-    ? "↺ Reabrir (desmarcar como realizada)"
-    : "✓ Marcar como realizada";
+  const objetivo = compromisso.Tipo_Assunto || compromisso.Assunto || "";
+  const detalhes = compromisso.Assunto && compromisso.Assunto !== objetivo ? compromisso.Assunto : "";
+  const linha = (rot, txt) => txt ? `<div class="ad-rot">${rot}</div><div class="ad-txt">${agendaEsc(txt)}</div>` : "";
+  det.innerHTML = `<div class="ad-meta">${compromisso.Nome_Promotor ? agendaEsc(compromisso.Nome_Promotor) + " · " : ""}${dd} · ${agendaEsc(compromisso.Hora_Inicio)} às ${agendaSomarMinutos(compromisso.Hora_Inicio, compromisso.Duracao_Minutos || 60)} · ${agendaFormatarDuracao(compromisso.Duracao_Minutos)}${compromisso.Tipo_Cliente ? " · " + (compromisso.Tipo_Cliente === "propriedade" ? "Propriedade" : "Revenda") : ""}${compromisso.Cidade ? " · " + agendaEsc(compromisso.Cidade) : ""}</div>
+    <div class="ad-card"><h4>Planejamento da visita</h4>
+      ${linha("Objetivo", objetivo)}${linha("Com quem vai falar", compromisso.Contato)}${linha("Produto(s) a prospectar", compromisso.Produtos_Abordados)}${linha("Detalhes", detalhes)}
+    </div>
+    ${compromisso.Realizada ? `<div class="ad-card ad-report"><h4>Report da visita</h4>${compromisso.Assunto_Realizado ? `<div class="ad-txt">${agendaEsc(compromisso.Assunto_Realizado)}</div>` : '<div class="ad-txt">Sem report.</div>'}</div>` : ""}
+    ${compromisso.Nao_Realizada ? `<div class="ad-card ad-nao"><h4>Visita não realizada</h4><div class="ad-txt">${agendaEsc(compromisso.Motivo_Nao_Realizada || "Sem motivo informado.")}</div></div>` : ""}`;
+  document.getElementById("btnAgendaMarcarRealizada").textContent = (compromisso.Realizada || compromisso.Nao_Realizada)
+    ? "↺ Reabrir (desfazer confirmação)"
+    : "Confirmar visita: realizada ou não";
   document.getElementById("folhaAcoesAgendaOverlay").classList.remove("oculto");
 }
 function fecharFolhaAcoesAgenda() {
@@ -8133,12 +8175,12 @@ document.getElementById("folhaAcoesAgendaOverlay").addEventListener("click", e =
 
 document.getElementById("btnAgendaMarcarRealizada").addEventListener("click", async () => {
   const c = agendaCompromissoSelecionado;
-  if (c.Realizada) {
-    if (!confirm("Reabrir esse compromisso (desmarcar como realizada)?")) return;
+  if (c.Realizada || c.Nao_Realizada) {
+    if (!confirm("Reabrir esse compromisso (desfazer a confirmação)?")) return;
     fecharFolhaAcoesAgenda();
     try {
       const cabecalhos = { ...cabecalhosAutenticados(), "Content-Type": "application/json" };
-      const resp = await fetch(CONFIG.URL_AGENDA, { method: "PATCH", headers: cabecalhos, body: JSON.stringify({ Id: c.Id, Realizada: false }) });
+      const resp = await fetch(CONFIG.URL_AGENDA, { method: "PATCH", headers: cabecalhos, body: JSON.stringify({ Id: c.Id, Realizada: false, Nao_Realizada: false }) });
       const dados = await resp.json();
       if (!resp.ok) throw new Error(dados.erro || "Falha ao reabrir.");
       await atualizarAgendaAtual();
@@ -8193,9 +8235,23 @@ function abrirFolhaRealizarAgenda(compromisso) {
   agendaCompromissoSelecionado = compromisso;
   document.getElementById("folhaRealizarAgendaTitulo").textContent = `${compromisso.Cliente_Nome} · ${compromisso.Hora_Inicio}`;
   document.getElementById("folhaRealizarAgendaErro").classList.add("oculto");
-  document.getElementById("inputAgendaAssuntoRealizado").value = compromisso.Assunto_Realizado || compromisso.Assunto || "";
+  agendaConfirmaRealizada = !compromisso.Nao_Realizada;
+  agendaAtualizarConfirma();
+  document.getElementById("inputAgendaAssuntoRealizado").value = compromisso.Nao_Realizada ? (compromisso.Motivo_Nao_Realizada || "") : (compromisso.Assunto_Realizado || "");
   document.getElementById("folhaRealizarAgendaOverlay").classList.remove("oculto");
 }
+let agendaConfirmaRealizada = true;
+function agendaAtualizarConfirma() {
+  document.querySelectorAll("#confirmaOpcoes button").forEach(b => b.classList.toggle("ativo", (b.dataset.v === "sim") === agendaConfirmaRealizada));
+  document.getElementById("lblAgendaReport").textContent = agendaConfirmaRealizada ? "O que aconteceu na visita? (report)" : "Por que a visita não foi realizada?";
+  document.getElementById("inputAgendaAssuntoRealizado").placeholder = agendaConfirmaRealizada
+    ? "Com quem falou, o que foi tratado, resultado e próximos passos..." : "Informe o motivo (cliente ausente, remarcada, chuva...)";
+  document.getElementById("btnSalvarRealizarEAgendarProxima").textContent = agendaConfirmaRealizada ? "Salvar e agendar próxima visita" : "Salvar e reagendar";
+}
+document.getElementById("confirmaOpcoes").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  agendaConfirmaRealizada = b.dataset.v === "sim"; agendaAtualizarConfirma();
+});
 function fecharFolhaRealizarAgenda() {
   document.getElementById("folhaRealizarAgendaOverlay").classList.add("oculto");
 }
@@ -8210,7 +8266,7 @@ async function salvarRealizarAgenda(agendarProxima) {
   erroEl.classList.add("oculto");
   const assuntoRealizado = document.getElementById("inputAgendaAssuntoRealizado").value.trim();
   if (!assuntoRealizado) {
-    erroEl.textContent = "Descreva o que foi tratado.";
+    erroEl.textContent = agendaConfirmaRealizada ? "Descreva o que aconteceu na visita." : "Informe o motivo de não ter sido realizada.";
     erroEl.classList.remove("oculto");
     return;
   }
@@ -8218,7 +8274,9 @@ async function salvarRealizarAgenda(agendarProxima) {
     const cabecalhos = { ...cabecalhosAutenticados(), "Content-Type": "application/json" };
     const resp = await fetch(CONFIG.URL_AGENDA, {
       method: "PATCH", headers: cabecalhos,
-      body: JSON.stringify({ Id: c.Id, Realizada: true, Assunto_Realizado: assuntoRealizado })
+      body: JSON.stringify(agendaConfirmaRealizada
+        ? { Id: c.Id, Realizada: true, Nao_Realizada: false, Assunto_Realizado: assuntoRealizado }
+        : { Id: c.Id, Realizada: false, Nao_Realizada: true, Motivo_Nao_Realizada: assuntoRealizado })
     });
     const dados = await resp.json();
     if (!resp.ok) throw new Error(dados.erro || "Falha ao salvar.");
@@ -8230,6 +8288,8 @@ async function salvarRealizarAgenda(agendarProxima) {
       abrirFolhaAgenda({
         Tipo_Cliente: c.Tipo_Cliente,
         Cliente_Nome: c.Cliente_Nome,
+        Cidade: c.Cidade,
+        Contato: c.Contato,
         Data: agendaSomarDias(c.Data, 7)
       });
     }
