@@ -76,6 +76,9 @@ function paraObjeto(l) {
     Tipo_Assunto: l.tipo_assunto || "",
     Cidade: l.cidade || "",
     Produtos_Abordados: l.produtos_abordados || "",
+    Contato: l.contato || "",
+    Nao_Realizada: !!l.nao_realizada,
+    Motivo_Nao_Realizada: l.motivo_nao_realizada || "",
     Realizada: !!l.realizada,
     Assunto_Realizado: l.assunto_realizado || "",
     Realizado_Em: l.realizado_em || null
@@ -89,6 +92,7 @@ function validarCompromisso(c, { exigirCompleto }) {
     if (!TIPOS_CLIENTE_VALIDOS.includes(String(c.Tipo_Cliente || "").toLowerCase())) return false;
     if (String(c.Tipo_Cliente).toLowerCase() === "revenda" && !String(c.Cidade || "").trim()) return false;
     if (!String(c.Produtos_Abordados || "").trim()) return false;
+    if (!String(c.Contato || "").trim()) return false;
   }
   if (c.Data !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(c.Data))) return false;
   if (c.Hora_Inicio !== undefined && !/^\d{2}:\d{2}$/.test(String(c.Hora_Inicio))) return false;
@@ -238,6 +242,8 @@ module.exports = async function handler(req, res) {
   if (req.method === "POST") {
     let corpo = req.body || {};
     if (!ehGestor) corpo = { ...corpo, Nome_Promotor: usuario.nome };
+    // "Detalhes" é opcional na tela: sem ele, o objetivo (Tipo_Assunto) faz o papel de Assunto.
+    if (!String(corpo.Assunto || "").trim() && corpo.Tipo_Assunto) corpo = { ...corpo, Assunto: corpo.Tipo_Assunto };
 
     if (!validarCompromisso(corpo, { exigirCompleto: true })) {
       res.status(400).json({ erro: "Dados incompletos: informe cliente (revenda ou propriedade), cidade (se revenda), data (AAAA-MM-DD), horário (HH:MM), assunto e produtos abordados." });
@@ -263,6 +269,7 @@ module.exports = async function handler(req, res) {
         tipo_assunto: String(corpo.Tipo_Assunto || corpo.Assunto).trim(),
         cidade: String(corpo.Cidade || "").trim(),
         produtos_abordados: String(corpo.Produtos_Abordados || "").trim(),
+        contato: String(corpo.Contato || "").trim(),
         atualizado_em: new Date().toISOString()
       };
       const { data, error } = await supabase.from("agenda_compromissos").insert(linhaNova).select("*").single();
@@ -326,12 +333,17 @@ module.exports = async function handler(req, res) {
       if (corpo.Duracao_Minutos !== undefined) atualizacao.duracao_minutos = Number(corpo.Duracao_Minutos);
       if (corpo.Assunto !== undefined) atualizacao.assunto = String(corpo.Assunto).trim();
       if (corpo.Tipo_Assunto !== undefined) atualizacao.tipo_assunto = String(corpo.Tipo_Assunto).trim();
+      if (corpo.Contato !== undefined) atualizacao.contato = String(corpo.Contato).trim();
       if (corpo.Cidade !== undefined) atualizacao.cidade = String(corpo.Cidade).trim();
       if (corpo.Produtos_Abordados !== undefined) atualizacao.produtos_abordados = String(corpo.Produtos_Abordados).trim();
       if (corpo.Realizada !== undefined) {
         atualizacao.realizada = !!corpo.Realizada;
         atualizacao.realizado_em = corpo.Realizada ? new Date().toISOString() : null;
         if (!corpo.Realizada) atualizacao.assunto_realizado = "";
+        // Confirmação do dia: "realizada" e "não realizada" são excludentes; ambas guardam quando foi confirmado.
+        atualizacao.nao_realizada = !corpo.Realizada && !!corpo.Nao_Realizada;
+        atualizacao.motivo_nao_realizada = atualizacao.nao_realizada ? String(corpo.Motivo_Nao_Realizada || "").trim() : "";
+        if (atualizacao.nao_realizada) atualizacao.realizado_em = new Date().toISOString();
       }
       if (corpo.Assunto_Realizado !== undefined) atualizacao.assunto_realizado = String(corpo.Assunto_Realizado).trim();
 
