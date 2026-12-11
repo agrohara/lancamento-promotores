@@ -265,6 +265,7 @@
   .dsp-fotos a{display:block;border:1px solid var(--borda);border-radius:8px;overflow:hidden;width:92px;height:92px;position:relative;}
   .dsp-fotos img{width:100%;height:100%;object-fit:cover;}
   .dsp-foto-w{position:relative;}
+  .dsp-pdf-ic{display:flex;align-items:center;justify-content:center;height:84px;border-radius:8px;background:#fdf1ee;border:1px solid #f0c9c0;color:#9a2a1a;font-weight:800;letter-spacing:.05em;}
   .dsp-foto-x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(160,30,30,.92);color:#fff;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
   .dsp-foto-x:hover{background:#7f1d1d;}
   .dsp-foto-ex{display:block;margin:6px 0 16px;padding:7px 12px;border:1.5px solid #b42318;background:#fff;color:#b42318;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;}
@@ -1752,7 +1753,7 @@ async function abrirDetalheDesp(id) {
 }
 
 function gradeFotos(lista, podeExcluir) {
-  return `<div class="dsp-fotos">${lista.map(f => `<div class="dsp-foto-w"><a href="${esc(f.url)}" data-ver="anexo" title="Abrir ao lado"><img loading="lazy" src="${esc(f.url)}" alt="${esc(f.rot)}"><span>${esc(f.rot)}</span></a>${podeExcluir ? `<button type="button" class="dsp-foto-x" data-del="${esc(f.url)}" title="Excluir esta foto" aria-label="Excluir esta foto">×</button>` : ""}</div>`).join("")}</div>`;
+  return `<div class="dsp-fotos">${lista.map(f => `<div class="dsp-foto-w"><a href="${esc(f.url)}" data-ver="anexo" title="Abrir ao lado">${/\.pdf(\?|$)/i.test(f.url) ? '<div class="dsp-pdf-ic">PDF</div>' : `<img loading="lazy" src="${esc(f.url)}" alt="${esc(f.rot)}">`}<span>${esc(f.rot)}</span></a>${podeExcluir ? `<button type="button" class="dsp-foto-x" data-del="${esc(f.url)}" title="Excluir esta foto" aria-label="Excluir esta foto">×</button>` : ""}</div>`).join("")}</div>`;
 }
 function fotosHtml(lista, podeExcluir) {
   return lista.length ? `<div class="dsp-sec">Anexos (${lista.length})</div>${gradeFotos(lista, podeExcluir)}` : "";
@@ -2073,7 +2074,7 @@ document.getElementById("dspDetalhe").addEventListener("click", async e => {
     const fs = x.fotos || [];
     abrirLado(`${ROT_TP[vb.dataset.tp]} · ${DIAS_CURTO[i]} ${dm(x.data)}`,
       `<p style="margin:0 0 8px;font-size:13px;">${x.descricao ? "<b>Descrição:</b> " + esc(x.descricao) : ""}${x.hotelDescricao && vb.dataset.tp === "hotel" ? "<br><b>Hotel:</b> " + esc(x.hotelDescricao) : ""}</p>` +
-      (fs.length ? fs.map(u => `<img src="${esc(u)}" alt="Nota">${btnExcluirFoto(u, podeEditarDesp(l))}`).join("") : '<div class="vazio">Sem foto de nota neste dia.</div>'));
+      (fs.length ? fs.map(u => (/\.pdf(\?|$)/i.test(u) ? `<iframe src="${esc(u)}" style="width:100%;height:70vh;border:1px solid var(--borda);border-radius:8px;"></iframe><p style="margin:6px 0;"><a href="${esc(u)}" target="_blank" rel="noopener">Abrir o PDF em outra aba</a></p>` : `<img src="${esc(u)}" alt="Nota">`) + btnExcluirFoto(u, podeEditarDesp(l))).join("") : '<div class="vazio">Sem foto de nota neste dia.</div>'));
     return;
   }
   const im = e.target.closest("img[data-ver=hod]");
@@ -2083,7 +2084,7 @@ document.getElementById("dspDetalhe").addEventListener("click", async e => {
     return;
   }
   const an = e.target.closest("a[data-ver=anexo]");
-  if (an) { e.preventDefault(); const u = an.getAttribute("href"); abrirLado("Anexo", `<img src="${esc(u)}" alt="">${btnExcluirFoto(u, podeEditarDesp(window._dspAtual))}`); return; }
+  if (an) { e.preventDefault(); const u = an.getAttribute("href"); abrirLado("Anexo", (/\.pdf(\?|$)/i.test(u) ? `<iframe src="${esc(u)}" style="width:100%;height:78vh;border:1px solid var(--borda);border-radius:8px;"></iframe><p style="margin:8px 0;"><a href="${esc(u)}" target="_blank" rel="noopener">Abrir o PDF em outra aba</a></p>` : `<img src="${esc(u)}" alt="">`) + btnExcluirFoto(u, podeEditarDesp(window._dspAtual))); return; }
   if (!l) return;
   if (e.target.id === "btnExcelPrevia") {
     const b = e.target; b.disabled = true; const t0 = b.textContent; b.textContent = "Gerando Excel...";

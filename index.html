@@ -120,6 +120,8 @@
   .titulo-pagina{font-size:19px;margin:4px 0 16px;color:var(--verde-escuro);}
   .subtitulo-secao{font-size:14px;margin:20px 0 12px;color:var(--texto);}
   .grid-cartoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .foto-pdf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;text-decoration:none;color:#9a2a1a;background:#fdf1ee;border:1px solid #f0c9c0;border-radius:10px;padding:6px;box-sizing:border-box;}
+  .foto-pdf .pdf-ic{font-weight:800;font-size:15px;letter-spacing:.04em;} .foto-pdf .pdf-nome{font-size:10px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4f5b54;}
   .cartao{border-radius:14px;padding:16px;color:#fff;}
   .cartao-numero{font-size:26px;font-weight:800;}
   .cartao-legenda{font-size:12px;opacity:.9;margin-top:2px;}
@@ -4174,24 +4176,39 @@ function criarCampoFotos(idContainer, pasta, opcoes) {
     </div>
     <input type="file" accept="image/*" capture="environment" class="oculto" data-in="camera">
     <input type="file" accept="image/*" multiple class="oculto" data-in="galeria">
+    ${op.pdf ? '<input type="file" accept="application/pdf,.pdf" multiple class="oculto" data-in="pdf">' : ""}
     <div class="fotos-grid"></div>
     <div class="fotos-aviso"></div>`;
   const grid = el.querySelector(".fotos-grid");
   const aviso = el.querySelector(".fotos-aviso");
+  if (op.pdf) {
+    const bt = document.createElement("button");
+    bt.type = "button"; bt.className = "btn btn-secundario"; bt.setAttribute("data-acao", "pdf"); bt.textContent = "Anexar PDF";
+    el.querySelector(".fotos-botoes").appendChild(bt);
+  }
+  const ehPdf = f => f.pdf || /\.pdf(\?|$)/i.test(f.url || "");
 
   function desenhar() {
-    grid.innerHTML = itens.map((f, i) => `
-      <div class="foto-mini"><img src="${f.dataUrl}" alt="Foto ${i + 1}"><button type="button" class="foto-remover" data-i="${i}" aria-label="Remover foto">×</button></div>`).join("");
+    grid.innerHTML = itens.map((f, i) => ehPdf(f)
+      ? `<div class="foto-mini foto-pdf"><a href="${f.url ? escHtml(f.url) : "#"}" ${f.url ? 'target="_blank" rel="noopener"' : ""}><span class="pdf-ic">PDF</span><span class="pdf-nome">${escHtml(f.nome || "documento.pdf")}</span></a><button type="button" class="foto-remover" data-i="${i}" aria-label="Remover PDF">×</button></div>`
+      : `<div class="foto-mini"><img src="${f.dataUrl}" alt="Foto ${i + 1}"><button type="button" class="foto-remover" data-i="${i}" aria-label="Remover foto">×</button></div>`).join("");
   }
+  const lerComoDataUrl = arq => new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => erro(new Error("Não foi possível ler o arquivo.")); fr.readAsDataURL(arq); });
 
   async function adicionar(arquivos) {
     aviso.textContent = "";
     for (const arq of arquivos) {
       if (itens.length >= limite) { aviso.textContent = `Limite de ${limite} foto(s) neste campo.`; break; }
       try {
-        itens.push({ dataUrl: await comprimirFoto(arq), url: null });
+        if (arq.type === "application/pdf" || /\.pdf$/i.test(arq.name || "")) {
+          if (!op.pdf) { aviso.textContent = "Este campo aceita só fotos."; continue; }
+          if (arq.size > 3 * 1024 * 1024) { aviso.textContent = `O PDF "${arq.name}" passa de 3 MB. Reduza o arquivo ou tire foto do documento.`; continue; }
+          itens.push({ dataUrl: await lerComoDataUrl(arq), url: null, pdf: true, nome: arq.name });
+        } else {
+          itens.push({ dataUrl: await comprimirFoto(arq), url: null });
+        }
       } catch (e) {
-        aviso.textContent = "Não foi possível ler uma das imagens.";
+        aviso.textContent = "Não foi possível ler um dos arquivos.";
       }
     }
     desenhar();
@@ -4200,6 +4217,8 @@ function criarCampoFotos(idContainer, pasta, opcoes) {
 
   el.querySelector('[data-acao="camera"]').addEventListener("click", () => el.querySelector('[data-in="camera"]').click());
   el.querySelector('[data-acao="galeria"]').addEventListener("click", () => el.querySelector('[data-in="galeria"]').click());
+  const btPdf = el.querySelector('[data-acao="pdf"]');
+  if (btPdf) btPdf.addEventListener("click", () => el.querySelector('[data-in="pdf"]').click());
   el.querySelectorAll("input[type=file]").forEach(inp => {
     inp.addEventListener("change", async () => {
       const arquivos = [...inp.files];
@@ -4218,7 +4237,7 @@ function criarCampoFotos(idContainer, pasta, opcoes) {
   return {
     limpar() { itens.length = 0; aviso.textContent = ""; desenhar(); },
     // Carrega fotos já enviadas (edição de um registro salvo): mostra a URL e não reenvia.
-    definirUrls(urls) { itens.length = 0; (urls || []).forEach(u => { if (u) itens.push({ dataUrl: u, url: u }); }); desenhar(); },
+    definirUrls(urls) { itens.length = 0; (urls || []).forEach(u => { if (u) itens.push({ dataUrl: u, url: u, pdf: /\.pdf(\?|$)/i.test(u), nome: /\.pdf(\?|$)/i.test(u) ? "documento.pdf" : "" }); }); desenhar(); },
     quantidade() { return itens.length; },
     // Sobe as fotos ainda não enviadas e devolve a lista de URLs. Fotos já enviadas numa
     // tentativa anterior não são reenviadas (ex.: o envio do registro falhou depois).
@@ -4236,7 +4255,7 @@ function criarCampoFotos(idContainer, pasta, opcoes) {
                 "x-api-key": CONFIG.API_KEY,
                 "Authorization": sessao && sessao.token ? `Bearer ${sessao.token}` : ""
               },
-              body: JSON.stringify({ nomeArquivo: `foto${i + 1}.jpg`, base64: f.dataUrl.split(",")[1], pasta })
+              body: JSON.stringify({ nomeArquivo: f.pdf ? `anexo${i + 1}.pdf` : `foto${i + 1}.jpg`, base64: f.dataUrl.split(",")[1], pasta })
             });
             dados = await resp.json().catch(() => ({}));
           } catch (e) {
@@ -8660,7 +8679,7 @@ function dspRdvMontar() {
   dsp.fotos = { ini: criarCampoFotos("dspFotoIni", "despesas", { titulo: "Foto do hodômetro (obrigatória para enviar)", max: 1, aoMudar: sujar }), fim: criarCampoFotos("dspFotoFim", "despesas", { titulo: "Foto do hodômetro final (obrigatória para enviar)", max: 1, aoMudar: sujar }), dias: [] };
   if (d) { dsp.fotos.ini.definirUrls([d.fotoHodometroIni]); dsp.fotos.fim.definirUrls([d.fotoHodometroFim]); }
   DSP_DIAS.forEach((_, i) => {
-    const f = criarCampoFotos(`dspFotosD${i}`, "despesas", { titulo: "Foto da nota/comprovante do dia", max: 6, aoMudar: sujar });
+    const f = criarCampoFotos(`dspFotosD${i}`, "despesas", { pdf: true, titulo: "Foto ou PDF da nota/comprovante do dia", max: 6, aoMudar: sujar });
     if (d && d.dias && d.dias[i] && d.dias[i].fotos) f.definirUrls(d.dias[i].fotos);
     dsp.fotos.dias.push(f);
   });
@@ -8969,7 +8988,7 @@ function dspCiMontar() {
     </div>
     <div class="card ci-modelo">
       <p class="subtitulo">05 · Anexos <span class="dsp-opcional">(envie ao menos uma foto)</span></p>
-      <p class="ci-legenda">Coloque cada foto no campo certo. O gestor recebe os anexos separados por tipo. Use só os campos que existirem.</p>
+      <p class="ci-legenda">Coloque cada foto ou PDF (até 3 MB) no campo certo. O gestor recebe os anexos separados por tipo. Use só os campos que existirem.</p>
       ${DSP_CI_ANEXOS.map(a => `<div id="ciAnexo_${a.chave}" style="margin-top:12px;"></div>`).join("")}
     </div>
     ${dsp.somenteLeitura ? "" : `<button class="btn btn-secundario" id="btnDspRascunho" type="button">Salvar rascunho</button>
@@ -8978,7 +8997,7 @@ function dspCiMontar() {
   dsp.fotosCi = {};
   const anx = d.anexos || {};
   DSP_CI_ANEXOS.forEach(a => {
-    dsp.fotosCi[a.chave] = criarCampoFotos("ciAnexo_" + a.chave, "despesas", { titulo: `${a.rotulo} (${a.dica}) · opcional`, max: 4, aoMudar: () => { if (dsp) dsp.sujo = true; } });
+    dsp.fotosCi[a.chave] = criarCampoFotos("ciAnexo_" + a.chave, "despesas", { pdf: true, titulo: `${a.rotulo} (${a.dica}) · opcional`, max: 4, aoMudar: () => { if (dsp) dsp.sujo = true; } });
     let urls = Array.isArray(anx[a.chave]) ? anx[a.chave].slice() : [];
     if (a.chave === "comprovante" && Array.isArray(d.fotos) && d.fotos.length) urls = urls.concat(d.fotos); // CI antiga, sem categoria
     if (urls.length) dsp.fotosCi[a.chave].definirUrls(urls);
@@ -9008,7 +9027,7 @@ async function dspCiGravar(rascunho) {
       if (!v(id)) { marcarCampoInvalido(id, t); msg(t, "erro"); return; }
     }
     if (dspNum(v("ciValor")) <= 0) { marcarCampoInvalido("ciValor", "Valor inválido."); msg("Informe um valor maior que zero.", "erro"); return; }
-    if (totalFotos() === 0) { msg("Anexe ao menos uma foto (comprovante, nota, lista de presença ou foto do evento).", "erro"); return; }
+    if (totalFotos() === 0) { msg("Anexe ao menos uma foto ou PDF (comprovante, nota, lista de presença ou foto do evento).", "erro"); return; }
     if (!dsp.forma) { marcarCampoInvalido("ciForma", "Selecione a forma de pagamento."); msg("Selecione a forma de pagamento.", "erro"); return; }
     if (dsp.forma === "PIX" && !v("ciPix")) { marcarCampoInvalido("ciPix", "Informe a chave PIX."); msg("Informe a chave PIX.", "erro"); return; }
     if (dsp.forma === "TED/DOC" && !v("ciBanco")) { marcarCampoInvalido("ciBanco", "Informe os dados bancários."); msg("Informe os dados bancários (banco, agência, conta).", "erro"); return; }
