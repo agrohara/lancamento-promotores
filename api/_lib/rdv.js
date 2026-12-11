@@ -133,7 +133,7 @@ function normalizarRdv(d, rascunho) {
     if (!rascunho && rod > 0 && !reg.kmDescricao) falha(`Informe para onde foi o deslocamento de ${DIAS_SEMANA[i].toLowerCase()} (${br(data)}): cidades, fazendas ou revendas.`);
     if (!rascunho && reg.hotel > 0 && !reg.hotelDescricao) falha(`Informe o nome e a cidade do hotel de ${DIAS_SEMANA[i].toLowerCase()} (${br(data)}).`);
     if (!rascunho && (reg.almoco + reg.cafe + reg.jantar + reg.aviso) > 0 && !reg.descricao) falha(`Informe a descrição (justificativa) da despesa de ${DIAS_SEMANA[i].toLowerCase()} (${br(data)}).`);
-    if (!rascunho && gastou > 0 && reg.fotos.length === 0) falha(`Anexe a foto da nota de ${DIAS_SEMANA[i].toLowerCase()} (${br(data)}).`);
+    if (!rascunho && gastou > 0 && reg.fotos.length === 0) falha(`Anexe a foto ou o PDF da nota de ${DIAS_SEMANA[i].toLowerCase()} (${br(data)}).`);
     if (rod > 0 || gastou > 0) temMovimento = true;
     kmAnterior = kmFim;
     dias.push(reg);
@@ -259,7 +259,7 @@ function normalizarCi(d, rascunho, nomePromotor) {
     if (!reg.nomeFantasia) falha("Informe o nome do cliente (nome fantasia).");
     if (!reg.cidadeLoja) falha("Informe a cidade da loja.");
     if (!reg.tipoAcordo) falha("Descreva o tipo de acordo.");
-    if (!totalFotosCi(reg)) falha("Anexe ao menos uma foto (comprovante, nota, lista de presença ou foto do evento).");
+    if (!totalFotosCi(reg)) falha("Anexe ao menos uma foto ou PDF (comprovante, nota, lista de presença ou foto do evento).");
     if (!reg.formaPagamento) falha("Informe a forma de pagamento.");
     if (forma === "PIX" && !reg.chavePix) falha("Informe a chave PIX.");
     if (forma === "TED/DOC" && !reg.dadosBancarios) falha("Informe os dados bancários (banco, agência, conta).");
@@ -1032,7 +1032,10 @@ async function tratarRdv(req, res, ctx) {
         (sol.dados.fotos || []).forEach((u, k) => fotos.push({ url: u, nome: `anexo_${k + 1}.jpg` }));
       }
       try {
-        for (const f of fotos) anexos.push({ nome: f.nome, tipo: "image/jpeg", buffer: await baixar(f.url) });
+        for (const f of fotos) {
+          const pdf = /\.pdf(\?|$)/i.test(f.url);
+          anexos.push({ nome: pdf ? f.nome.replace(/\.[a-z]+$/i, ".pdf") : f.nome, tipo: pdf ? "application/pdf" : "image/jpeg", buffer: await baixar(f.url) });
+        }
       } catch (err) {
         const { data } = await supabase.from("solicitacoes_despesa").update({ status: "erro_kanban", gestor: g, arquivo_url: arquivoUrl, kanban_resposta: "Falha ao preparar anexos: " + err.message, atualizado_em: new Date().toISOString() }).eq("id", sol.id).select().single();
         res.status(200).json(detalheLinha(data));

@@ -98,7 +98,7 @@ function planilhaCiModelo(sol, extra, emitente) {
     D12: d.nomeFantasia || "", D13: d.cliente || "", D14: d.cidadeLoja || "",
     D15: d.consultor || String(sol.promotor_nome || ""), D16: periodo,
     B20: d.tipoAcordo || "",
-    B22: "03   PAGAMENTO", B23: "FORMA DE PAGAMENTO",
+    B22: "03   PAGAMENTO", B23: "FORMA DE PAGAMENTO", B56: "03   PAGAMENTO", B57: "FORMA DE PAGAMENTO",
     C23: ({ "PIX": "PIX", "BOLETO": "BOLETO", "TED/DOC": "TED / DOC", "CARTAO ALELO": "CARTÃO ALELO" })[d.formaPagamento] || (d.cartaoPresente ? "CARTÃO ALELO" : ""),
     E23: valor,
     G23: [d.observacao, d.chavePix ? "CHAVE PIX: " + d.chavePix : "", d.dadosBancarios ? "DADOS BANCÁRIOS: " + d.dadosBancarios : ""].filter(Boolean).join(" | "),
@@ -139,6 +139,26 @@ function planilhaCiModelo(sol, extra, emitente) {
       });
     }
   }
+
+  // Observação (G23:I23 na 1ª via, G57:I57 na 2ª): o modelo encolhe o texto para caber ("shrinkToFit").
+  // Troca por quebra de linha com fonte normal e aumenta a altura da linha conforme o tamanho do texto.
+  [23, 57].forEach(linha => {
+    const ie = arqs.findIndex(a => a.nome === "xl/styles.xml");
+    let st2 = arqs[ie].dados.toString("utf8");
+    const mx2 = /<cellXfs count="(\d+)">/.exec(st2);
+    const sm = new RegExp(`<c r="G${linha}"[^>]*? s="(\\d+)"`).exec(xml);
+    if (!mx2 || !sm) return;
+    const xfs2 = /<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st2)[1].match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
+    const base = xfs2[Number(sm[1])];
+    if (!base) return;
+    const novo = base.replace(/\sshrinkToFit="1"/, "").replace(/vertical="center"/, 'vertical="center" wrapText="1"');
+    const idNovo = Number(mx2[1]);
+    st2 = st2.replace(mx2[0], `<cellXfs count="${idNovo + 1}">`).replace("</cellXfs>", novo + "</cellXfs>");
+    arqs[ie].dados = Buffer.from(st2, "utf8");
+    ["G", "H", "I"].forEach(c => { xml = xml.replace(new RegExp(`(<c r="${c}${linha}"[^>]*? s=")(\\d+)(")`), (t, a, n, cc) => a + idNovo + cc); });
+    const linhas = Math.max(1, Math.ceil(String(dados.G23 || "").length / 48));
+    xml = xml.replace(new RegExp(`(<row r="${linha}"[^>]*?) ht="[^"]*"`), `$1 ht="${Math.max(16, linhas * 15 + 4)}"`);
+  });
 
   // 2ª via: fórmulas do modelo (=SE(campo="";"";campo)) com o valor já calculado, para abrir certo em qualquer leitor.
   const calc = {};
