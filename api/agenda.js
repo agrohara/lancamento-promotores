@@ -58,6 +58,7 @@ const { tratarRdv } = require("./_lib/rdv");
 const { tratarPush } = require("./_lib/push");
 const { rodarLembretes } = require("./_lib/lembrete_rdv");
 const { tratarMetasRep } = require("./_lib/metas_rep");
+const { tratarPremiacao } = require("./_lib/premiacao");
 const { tratarPortalVet } = require("./_lib/portal_vet");
 
 const CARGOS_GESTAO = ["gerente", "desenvolvedor"];
@@ -165,6 +166,11 @@ module.exports = async function handler(req, res) {
   // Números dos vendedores vet vindos do Portal Agro Hara (ver api/_lib/portal_vet.js e sql_portal_vet.sql).
   if (req.query && req.query.recurso === "portal_vet") {
     await tratarPortalVet(req, res, { usuario, ehGestor, supabase });
+    return;
+  }
+
+  if (req.query && req.query.recurso === "premiacao") {
+    await tratarPremiacao(req, res, { usuario, ehGestor, supabase });
     return;
   }
 
