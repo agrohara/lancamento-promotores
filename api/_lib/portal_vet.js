@@ -151,4 +151,4 @@ async function tratarPortalVet(req, res, { usuario, ehGestor, supabase }) {
   }
 }
 
-module.exports = { tratarPortalVet, avaliarMeta };
+module.exports = { tratarPortalVet, avaliarMeta, chamarPortal };
