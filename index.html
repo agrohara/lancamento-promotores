@@ -723,34 +723,6 @@
   .cal-visao-bar button{min-height:44px;}
   .cal-matriz-wrap{border:1px solid var(--borda);}
 
-
-  /* ---- Premiação 2027 ---- */
-  .pr-hero{background:linear-gradient(135deg,#1A6436,#2E7D4A);color:#fff;border-radius:16px;padding:16px 18px;margin:10px 0 12px;}
-  .pr-hero small{opacity:.85;display:block;font-size:12px;}
-  .pr-hero b{font-size:26px;display:block;margin:2px 0;}
-  .pr-tris{display:flex;gap:6px;margin:0 0 12px;}
-  .pr-tri{flex:1;border:1px solid #cfd8d2;background:#fff;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:#4F5B54;cursor:pointer;}
-  .pr-tri b{display:block;font-size:15px;color:#1b2a21;}
-  .pr-tri.ativo{border-color:#1A6436;background:#E8F1EA;box-shadow:0 0 0 1px #1A6436 inset;}
-  .pr-card{background:#fff;border:1px solid #e1e7e3;border-radius:14px;padding:12px 14px;margin-bottom:10px;}
-  .pr-lin-tit{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:600;font-size:14px;}
-  .pr-lin-tit span{font-weight:500;font-size:12px;color:#4F5B54;}
-  .pr-nums{display:flex;justify-content:space-between;font-size:12px;color:#4F5B54;margin:4px 0;}
-  .pr-barra{height:9px;border-radius:6px;background:#e6ece8;position:relative;overflow:visible;margin:6px 0;}
-  .pr-barra i{display:block;height:100%;border-radius:6px;background:#c0392b;}
-  .pr-barra u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1b2a21;left:66.6%;}
-  .pr-ok i{background:linear-gradient(90deg,#3aa05c,#1A6436);} .pr-meio i{background:linear-gradient(90deg,#e0b04a,#c99a1f);}
-  .pr-rod{display:flex;justify-content:space-between;font-size:12px;color:#1b2a21;}
-  .pr-nota{font-size:12px;color:#4F5B54;margin-top:4px;}
-  .pr-sem{background:#f4f7f5;border-left:4px solid #1A6436;}
-  .pr-prod{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #eef2ef;}
-  .pr-prod:last-child{border-bottom:0;}
-  .pr-man summary{font-weight:700;cursor:pointer;padding:6px 0;}
-  .pr-man p,.pr-man li{font-size:13px;line-height:1.45;color:#2b3a31;}
-  .pr-man table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0;}
-  .pr-man td,.pr-man th{border-bottom:1px solid #e6ece8;padding:4px 6px;text-align:left;}
-  .pr-lanc{display:grid;grid-template-columns:1fr;gap:8px;}
-  .pr-lanc label{font-size:12px;color:#4F5B54;display:block;}
   /* ---- Relatórios / Metas dentro do app ---- */
   #areaDetalheDrill{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--acao);box-shadow:var(--sombra-1);}
   .item-ranking-pos{color:var(--acao);}
@@ -1010,7 +982,6 @@
       </div>
       <h3 class="subtitulo-secao">Financeiro e gestão</h3>
       <div class="grid-acoes">
-        <button class="acao-rapida oculto" id="acaoPremiacao" data-acao="premiacao" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Premiação 2027</button>
         <button class="acao-rapida acao-unica" data-acao="despesas" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>Despesas</button>
         <button class="acao-rapida oculto" id="acaoMetas" data-acao="metas" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Metas</button>
         <button class="acao-rapida oculto" id="acaoGestorDesktop" data-acao="gestorDesktop" type="button"><span class="acao-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span><span id="rotuloAcaoGestor">Visão gerencial</span></button>
@@ -1031,13 +1002,6 @@
       <button type="button" class="mn-voltar" id="mnVoltar">&#8249; Início</button>
       <h2 class="titulo-pagina">Minhas metas</h2>
       <div id="mnLista"><div class="carregando-lista">Carregando...</div></div>
-    </section>
-
-    <section id="pagPremiacao" class="pagina oculto">
-      <button type="button" class="mn-voltar" id="prVoltar">&#8249; Início</button>
-      <h2 class="titulo-pagina">Premiação 2027</h2>
-      <div id="prGestor" class="oculto" style="margin-bottom:8px;"><select id="prConsultor" aria-label="Consultor"></select></div>
-      <div id="prCorpo"><div class="carregando-lista">Carregando...</div></div>
     </section>
 
     <section id="pagFazendas" class="pagina oculto">
@@ -2746,7 +2710,6 @@ function iniciarApp() {
     ? "Como Gerente/Desenvolvedor, você edita o catálogo de produtos e vê relatórios de todos os consultores de pecuária."
     : "Como Consultor de Pecuária, você vê e lança dados só da sua própria carteira. O catálogo de produtos é somente leitura.";
   document.getElementById("acaoMetas").classList.toggle("oculto", !ehGestor());
-  document.getElementById("acaoPremiacao").classList.toggle("oculto", !(ehGestor() || PREMIACAO_LIBERADA));
   document.getElementById("acaoMinhasMetas").classList.toggle("oculto", ehGestor());
   document.getElementById("acaoVendedoresPortal").classList.toggle("oculto", ehGestor());
   document.getElementById("acaoGestorDesktop").classList.remove("oculto");
@@ -2856,9 +2819,6 @@ document.querySelectorAll(".acao-rapida").forEach(btn => {
     } else if (acao === "vendedoresPortal") {
       mostrarPagina("vendedoresPortal");
       carregarVendedoresPortal();
-    } else if (acao === "premiacao") {
-      mostrarPagina("premiacao");
-      carregarPremiacao();
     } else if (acao === "minhasMetas") {
       mostrarPagina("minhasMetas");
       carregarPaginaMinhasMetas();
@@ -6375,152 +6335,6 @@ function opcoesPeriodoMeta(tipo) {
   return [];
 }
 function dataBR(iso) { return iso ? iso.split("-").reverse().join("/") : ""; }
-
-
-/* =========================================================================
-   PREMIAÇÃO 2027 (api/_lib/premiacao.js)
-   ========================================================================= */
-const PR_CONSULTORES = ["AROLDO", "GABRIEL", "GABRIEL S", "GUSTAVO", "JOAO TALES", "KAUANA", "LUCAS", "MARIANA", "PEDRO"];
-const PREMIACAO_LIBERADA = false; // trocar para true quando for liberar a aba aos consultores (e em api/_lib/premiacao.js)
-let prDados = null, prTri = 1, prInicializado = false, prEscolheu = false;
-
-function prMoeda(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }); }
-function prPct(v) { return v == null ? "-" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
-function prEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
-async function carregarPremiacao() {
-  const corpo = document.getElementById("prCorpo");
-  const gestor = ehGestor();
-  document.getElementById("prGestor").classList.toggle("oculto", !gestor);
-  if (gestor && !prInicializado) {
-    const sel = document.getElementById("prConsultor");
-    const nomes = [...new Set(PROMOTOR_CLIENTE.map(p => p.Promotor))].filter(n => PR_CONSULTORES.includes(String(n).toUpperCase())).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    sel.innerHTML = nomes.map(n => `<option value="${prEsc(n)}">${prEsc(n)}</option>`).join("");
-    sel.addEventListener("change", carregarPremiacao);
-    prInicializado = true;
-  }
-  corpo.innerHTML = '<div class="carregando-lista">Carregando...</div>';
-  try {
-    const q = gestor ? "&consultor=" + encodeURIComponent(document.getElementById("prConsultor").value) : "";
-    const r = await fetch(`${CONFIG.URL_AGENDA}?recurso=premiacao&acao=meu${q}`, { headers: cabecalhosAutenticados() });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.erro || "Não foi possível carregar a premiação.");
-    prDados = d;
-    const atual = d.trimestres.find(t => t.status === "andamento") || d.trimestres.find(t => t.status === "futuro") || d.trimestres[3];
-    if (!prEscolheu) prTri = atual.t;
-    renderizarPremiacao();
-  } catch (err) {
-    corpo.innerHTML = `<div class="card"><p>${prEsc(err.message)}</p></div>`;
-  }
-}
-
-function prLinhaIndicador(ind, t) {
-  const x = ind.tri[t - 1];
-  const sufixo = ind.id === "qualitativo";
-  const sem = x.pct == null ? "" : (x.pct >= 100 ? "pr-ok" : (x.pct >= 90 ? "pr-meio" : ""));
-  const larg = x.pct == null ? 0 : Math.min(150, x.pct) / 150 * 100;
-  let nums, rod;
-  if (x.real == null) {
-    nums = `<span>Meta: <b>${sufixo ? "100% de atingimento" : prMoeda(x.meta)}</b></span><span>${ind.auto ? (x.status === "futuro" ? "Trimestre ainda não começou" : "Sem vendas apuradas") : "Aguardando lançamento"}</span>`;
-    rod = `<span>Faixa: 0%</span><span><b>${prMoeda(0)}</b> de ${prMoeda(ind.valorBase)}</span>`;
-  } else {
-    nums = `<span>Meta: <b>${sufixo ? "100%" : prMoeda(x.meta)}</b></span><span>Realizado: <b>${sufixo ? prPct(x.real) : prMoeda(x.real)}</b></span>`;
-    rod = `<span>Atingimento <b>${prPct(x.pct)}</b> · paga ${Math.round(x.mult * 100)}%</span><span><b>${prMoeda(x.premio)}</b> de ${prMoeda(ind.valorBase)}</span>`;
-  }
-  const falta = (x.real != null && !sufixo && x.pct < 100) ? `<div class="pr-nota">Faltam ${prMoeda(Math.max(0, x.meta - x.real))} para bater a meta do trimestre.</div>` : "";
-  const minimo = (x.real != null && x.pct < 90) ? `<div class="pr-nota">Abaixo de 90% o indicador não paga. Faltam ${prMoeda(x.meta * 0.9 - x.real)} para chegar aos 90%.</div>` : "";
-  return `<div class="pr-card"><div class="pr-lin-tit">${prEsc(ind.nome)}<span>peso ${Math.round(ind.peso * 100)}%${ind.auto ? " · automático" : ""}</span></div>
-    <div class="pr-nums">${nums}</div>
-    <div class="pr-barra ${sem}"><i style="width:${larg}%"></i><u title="100% da meta"></u></div>
-    <div class="pr-rod">${rod}</div>${falta}${minimo}</div>`;
-}
-
-function prSemestre(t) {
-  const d = prDados, s = Math.floor((t - 1) / 2), segundo = t % 2 === 0;
-  const ini = s === 0 ? "T1 + T2" : "T3 + T4";
-  let linhas = d.indicadores.map(i => {
-    const x = i.sem[s];
-    if (x.pct == null) return "";
-    return `<div class="pr-prod"><span>${prEsc(i.nome)}</span><span>${prPct(x.pct)} acumulado${x.recuperou ? " · recuperou" : ""}</span></div>`;
-  }).join("");
-  const txt = segundo
-    ? `Neste trimestre vale o acumulado do semestre (${ini}). Se o que ficou abaixo da meta no primeiro trimestre for compensado agora, o prêmio é recalculado pelo acumulado.`
-    : `Se a meta deste trimestre não for batida, ainda dá para recuperar no ${s === 0 ? "T2" : "T4"}, pois a soma do semestre (${ini}) é o que conta no fim. ${s === 0 ? "No T3 começa um novo semestre." : ""}`;
-  return `<div class="pr-card pr-sem"><div class="pr-lin-tit">Regra do semestre<span>${ini}</span></div><div class="pr-nota">${txt}</div>${linhas}</div>`;
-}
-
-function prCesta(t) {
-  const lista = (prDados.cesta[t - 1] || []);
-  if (!lista.length) return "";
-  const itens = lista.slice().sort((a, b) => b.brl - a.brl).map(p => `<div class="pr-prod"><span>${prEsc(p.produto)}</span><span>${prMoeda(p.brl)}</span></div>`).join("");
-  return `<div class="pr-card"><div class="pr-lin-tit">Produtos da cesta em foco no T${t}<span>meta em R$</span></div><div class="pr-nota">Vendas destes produtos nos seus clientes Prime formam o indicador da cesta.</div>${itens}</div>`;
-}
-
-function prLancar(t) {
-  if (!ehGestor()) return "";
-  const v = k => { const x = prDados.indicadores.find(i => i.id === k).tri[t - 1]; return x.real == null ? "" : x.real; };
-  return `<div class="pr-card"><div class="pr-lin-tit">Lançar números do T${t}<span>só gestor</span></div>
-    <div class="pr-lanc">
-      <div><label>Clientes Prime (R$ vendido)</label><input type="number" id="prLPrime" min="0" step="0.01" value="${v("prime")}"></div>
-      <div><label>Cesta de produtos (R$ vendido)</label><input type="number" id="prLCesta" min="0" step="0.01" value="${v("cesta")}"></div>
-      <div><label>Qualitativo (% de atingimento)</label><input type="number" id="prLQuali" min="0" max="150" step="1" value="${v("qualitativo")}"></div>
-    </div>
-    <button class="btn" id="prSalvar" type="button" style="margin-top:8px;">Salvar lançamentos do T${t}</button><div id="msgPr"></div>
-    <div class="pr-nota">Deixe em branco o que ainda não foi apurado. O território é calculado sozinho pelo Portal.</div></div>`;
-}
-
-function prManual() {
-  return `<details class="pr-card pr-man"><summary>Manual: como funciona a premiação</summary>
-  <p><b>Quanto vale.</b> O prêmio é apurado por trimestre. Com 100% de atingimento em tudo você recebe <b>${prMoeda(prDados.base)}</b> no trimestre. O teto é ${prMoeda(prDados.base * 2)} por trimestre (200%).</p>
-  <p><b>Os quatro indicadores.</b> Cada um vale uma parte do prêmio:</p>
-  <table><tr><th>Indicador</th><th>Peso</th><th>Valor em 100%</th></tr>
-  <tr><td>Venda do território (vendas da regional do seu vendedor, +13% sobre 2026)</td><td>40%</td><td>${prMoeda(prDados.base * .4)}</td></tr>
-  <tr><td>Venda nos clientes Prime (sua carteira, geração de demanda)</td><td>30%</td><td>${prMoeda(prDados.base * .3)}</td></tr>
-  <tr><td>Cesta de produtos em foco no trimestre</td><td>20%</td><td>${prMoeda(prDados.base * .2)}</td></tr>
-  <tr><td>Critério qualitativo (avaliado pelo gestor)</td><td>10%</td><td>${prMoeda(prDados.base * .1)}</td></tr></table>
-  <p><b>Quanto cada faixa paga.</b> Cada indicador é calculado sozinho:</p>
-  <table><tr><th>Atingimento da meta</th><th>Paga</th></tr>
-  <tr><td>Abaixo de 90%</td><td>0%</td></tr><tr><td>90%</td><td>50%</td></tr><tr><td>95%</td><td>75%</td></tr><tr><td>100%</td><td>100%</td></tr>
-  <tr><td>110%</td><td>120%</td></tr><tr><td>125%</td><td>150%</td></tr><tr><td>140%</td><td>180%</td></tr><tr><td>150% ou mais</td><td>200% (teto)</td></tr></table>
-  <p>Entre 90% e 100%, cada ponto a mais vale 5 pontos de pagamento. Acima de 100%, cada ponto vale 2. Frações valem a faixa inteira logo abaixo (99,9% paga como 99%).</p>
-  <p><b>Regra do semestre.</b> Os trimestres 1 e 2 formam o 1º semestre e os trimestres 3 e 4 formam o 2º. Se você não bater a meta no 1º trimestre, a soma dos dois trimestres do semestre é comparada com a soma das metas: se der 100% ou mais, você recebe como se tivesse batido a meta do semestre. A recuperação só vale dentro do semestre. No 3º trimestre começa uma contagem nova, e o que faltar só pode ser recuperado no 4º.</p>
-  <p><b>Exemplo.</b> No T1 você faz 95% no território: paga 75% de ${prMoeda(prDados.base * .4)} = ${prMoeda(prDados.base * .4 * .75)}. No T2 você faz 108% e o semestre fecha em 101,5%: o semestre paga 102%, ou seja, ${prMoeda(prDados.base * .4 * 2 * 1.02)} no total (a parte já recebida no T1 é descontada).</p>
-  <p><b>De onde vêm os números.</b> O território é buscado automaticamente nas vendas do Portal. Prime, cesta e qualitativo são lançados pelo gestor ao fechar cada apuração. Os valores em reais desta tela são estimativas, o pagamento segue o regulamento oficial.</p></details>`;
-}
-
-function renderizarPremiacao() {
-  const d = prDados, t = prTri, tri = d.trimestres.find(x => x.t === t);
-  const rot = { futuro: "ainda não começou", andamento: "em andamento", fechado: "encerrado" };
-  const abas = d.trimestres.map(x => `<button type="button" class="pr-tri ${x.t === t ? "ativo" : ""}" data-tri="${x.t}">T${x.t}<b>${prMoeda(x.estimado)}</b>${rot[x.status]}</button>`).join("");
-  document.getElementById("prCorpo").innerHTML = `
-    <div class="pr-hero"><small>${prEsc(d.nome)} · vendedor de referência: ${prEsc(d.vendedor)}</small><b>${prMoeda(d.total)}</b><small>estimado no ano até agora · teto de ${prMoeda(d.base * 8)} (200% nos 4 trimestres)</small></div>
-    ${d.aviso ? `<div class="pr-card"><div class="pr-nota">${prEsc(d.aviso)}</div></div>` : ""}
-    <div class="pr-tris">${abas}</div>
-    <div class="pr-card"><div class="pr-lin-tit">${t}º trimestre de ${d.ano}<span>${rot[tri.status]}</span></div>
-      <div class="pr-nums"><span>Prêmio estimado: <b>${prMoeda(tri.estimado)}</b></span><span>Em 100%: ${prMoeda(d.base)}</span></div></div>
-    ${d.indicadores.map(i => prLinhaIndicador(i, t)).join("")}
-    ${prSemestre(t)}${prCesta(t)}${prLancar(t)}${prManual()}`;
-  document.querySelectorAll("#prCorpo .pr-tri").forEach(b => b.addEventListener("click", () => { prTri = Number(b.dataset.tri); prEscolheu = true; renderizarPremiacao(); }));
-  const sv = document.getElementById("prSalvar");
-  if (sv) sv.addEventListener("click", salvarLancamentosPremiacao);
-}
-
-async function salvarLancamentosPremiacao() {
-  const t = prTri, consultor = document.getElementById("prConsultor").value;
-  const itens = [["prime", "prLPrime"], ["cesta", "prLCesta"], ["qualitativo", "prLQuali"]];
-  const btn = document.getElementById("prSalvar"); btn.disabled = true;
-  try {
-    for (const [ind, id] of itens) {
-      const valor = document.getElementById(id).value;
-      const r = await fetch(`${CONFIG.URL_AGENDA}?recurso=premiacao&acao=lancar`, { method: "POST", headers: { ...cabecalhosAutenticados(), "Content-Type": "application/json" }, body: JSON.stringify({ consultor, ano: prDados.ano, trimestre: t, indicador: ind, valor: valor === "" ? null : Number(valor) }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.erro || "Falha ao salvar.");
-    }
-    prEscolheu = true;
-    await carregarPremiacao();
-  } catch (err) { mostrarMsg("msgPr", err.message, "erro"); btn.disabled = false; }
-}
-document.getElementById("prVoltar").addEventListener("click", () => { mostrarPagina("inicio"); carregarDashboard(); });
 
 // Cartão de progresso (usado em Início, Relatórios e na tela de Metas)
 function htmlProgressoMeta(r, mostrarRep) {
