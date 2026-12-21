@@ -553,6 +553,50 @@
   }
   #despesasPainel{background:#f4f7fa;}
 
+
+  /* ===== Premiação 2027 (desktop) ===== */
+  body.modo-vendedor.sem-premiacao #abaPremiacao,body.modo-vendedor.sem-premiacao #premiacaoPainel{display:none !important;}
+  #premiacaoPainel{max-width:1280px;margin:0 auto;padding:0 16px 40px;}
+  .pm-topo{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:6px 0 14px;}
+  .pm-hero{flex:1 1 340px;background:linear-gradient(135deg,#14502B,#1A6436 55%,#2E7D4A);color:#fff;border-radius:18px;padding:20px 24px;box-shadow:var(--sombra-cartao);}
+  .pm-hero small{display:block;opacity:.85;font-size:13px;}
+  .pm-hero b{display:block;font-size:40px;line-height:1.1;margin:4px 0;letter-spacing:-.5px;}
+  .pm-tris{flex:2 1 560px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .pm-tri{background:#fff;border:1.5px solid var(--borda);border-radius:16px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--texto);position:relative;overflow:hidden;}
+  .pm-tri:hover{border-color:var(--marca);}
+  .pm-tri.ativo{border-color:var(--marca);background:var(--acao-fundo);box-shadow:0 0 0 2px var(--marca) inset;}
+  .pm-tri .t{font-size:12px;font-weight:700;color:var(--suave);text-transform:uppercase;letter-spacing:.06em;}
+  .pm-tri .v{font-size:22px;font-weight:800;margin:4px 0 2px;}
+  .pm-tri .s{font-size:12px;color:var(--mudo);}
+  .pm-tri i{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,#3aa05c,#1A6436);}
+  .pm-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+  .pm-ind{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--sombra-cartao);}
+  .pm-ind h3{margin:0 0 2px;font-size:14px;}
+  .pm-ind .pe{font-size:12px;color:var(--mudo);margin-bottom:8px;}
+  .pm-anel{width:112px;height:112px;margin:4px auto;display:block;}
+  .pm-ind .mm{display:flex;justify-content:space-between;font-size:12px;color:var(--suave);margin-top:8px;}
+  .pm-ind .rs{margin-top:8px;font-size:13px;}
+  .pm-ind .rs b{font-size:18px;color:var(--marca);}
+  .pm-ind .fx{margin-top:6px;font-size:12px;color:var(--suave);min-height:32px;}
+  .pm-duas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .pm-painel{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px 18px;box-shadow:var(--sombra-cartao);}
+  .pm-painel h3{margin:0 0 2px;font-size:15px;}
+  .pm-painel .sub{font-size:12px;color:var(--mudo);margin-bottom:10px;}
+  .pm-lin{margin:10px 0;}
+  .pm-lin .l1{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;}
+  .pm-lin .l1 span{font-weight:500;color:var(--suave);font-size:12px;white-space:nowrap;}
+  .pm-bar{height:12px;border-radius:7px;background:#e6ece8;position:relative;margin:5px 0 2px;}
+  .pm-bar i{display:block;height:100%;border-radius:7px;}
+  .pm-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1B2A22;}
+  .pm-vazio{font-size:13px;color:var(--mudo);padding:16px;text-align:center;background:var(--neutro-fundo);border-radius:12px;}
+  .pm-sem{border-left:5px solid var(--marca);}
+  .pm-man summary{font-weight:700;cursor:pointer;font-size:15px;}
+  .pm-man p{font-size:13.5px;line-height:1.5;margin:8px 0;}
+  .pm-man table{border-collapse:collapse;font-size:13px;margin:6px 0;min-width:380px;}
+  .pm-man td,.pm-man th{border-bottom:1px solid var(--borda);padding:5px 12px 5px 0;text-align:left;}
+  .pm-aviso{background:var(--c-atencao-fundo);color:#7a3a05;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px;}
+  @media (max-width:1000px){.pm-grade{grid-template-columns:1fr 1fr;}.pm-duas{grid-template-columns:1fr;}.pm-tris{grid-template-columns:1fr 1fr;}}
+
   /* ===== Mapa: percurso da semana (só gestor) ===== */
   body.modo-vendedor #abaMapa,body.modo-vendedor #mapaPainel,body.modo-vendedor #abaPortal,body.modo-vendedor #portalPainel{display:none !important;}
 
@@ -725,6 +769,7 @@
     <button data-aba="visao" class="ativo" type="button">Visão gerencial</button>
     <button data-aba="agenda" id="abaAgenda" type="button">Agenda</button>
     <button data-aba="metas" type="button">Metas</button>
+    <button data-aba="premiacao" id="abaPremiacao" type="button">Premiação 2027</button>
     <button data-aba="mapa" id="abaMapa" type="button">Mapa</button>
     <button data-aba="portal" id="abaPortal" type="button">Vendedores (Portal)</button>
     <button data-aba="despesas" id="abaDespesas" type="button">Aprovação de despesas <span id="badgeDesp" class="badge oculto">0</span></button>
@@ -834,6 +879,12 @@
     <div class="card"><div id="mtCestas" class="tabela-wrap"></div></div>
     </div>
     <p class="legenda-secao">As metas são cadastradas no app, em Início › Metas (Gerente/Desenvolvedor). Realizado = valor dos pedidos lançados no período; "esperado" = ritmo linear até hoje.</p>
+  </main>
+
+  <main id="premiacaoPainel" class="oculto">
+    <div class="secao"><span class="n">&#9733;</span><h2>Premiação 2027</h2></div>
+    <div id="pmConsWrap" class="oculto" style="margin-bottom:10px;"><label style="font-size:12px;color:var(--suave);">Consultor <select id="pmCons" style="margin-left:6px;"></select></label></div>
+    <div id="pmCorpo"><div class="pm-vazio">Carregando...</div></div>
   </main>
 
   <main id="agendaPainel" class="oculto">
@@ -1597,20 +1648,128 @@ $("agVeu").addEventListener("click", agFecharDetalhe);
 $("agGaveta").addEventListener("click", e => { if (e.target.closest("[data-fechar]")) agFecharDetalhe(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") agFecharDetalhe(); });
 setTimeout(() => { if (location.hash === "#agenda" && !modoVend) { const b = document.querySelector('#abas button[data-aba="agenda"]'); if (b && b.offsetParent) b.click(); } }, 1500);
+
+/* ---------- Premiação 2027 (api/_lib/premiacao.js) ---------- */
+const PM_CONSULTORES = ["AROLDO", "GABRIEL", "GABRIEL S", "GUSTAVO", "JOAO TALES", "KAUANA", "LUCAS", "MARIANA", "PEDRO"];
+const PM_LIBERADA = false; // true libera a aba aos consultores (e LIBERADA em api/_lib/premiacao.js)
+let pm = { dados: null, tri: 1, escolheu: false, pronto: false };
+const pmR = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const pmP = v => v == null ? "-" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+const pmCor = p => p == null ? "#9aa5ab" : (p >= 100 ? "#1A6436" : (p >= 90 ? "#c99a1f" : "#c0392b"));
+document.body.classList.toggle("sem-premiacao", !PM_LIBERADA);
+
+function pmAnel(pct) {
+  const r = 46, c = 2 * Math.PI * r, f = Math.min(150, pct || 0) / 150;
+  return `<svg class="pm-anel" viewBox="0 0 112 112"><circle cx="56" cy="56" r="${r}" fill="none" stroke="#e6ece8" stroke-width="11"/>
+    <circle cx="56" cy="56" r="${r}" fill="none" stroke="${pmCor(pct)}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 56 56)"/>
+    <line x1="${56 + r * Math.cos(Math.PI * 2 * (2 / 3) - Math.PI / 2) - 7 * Math.cos(Math.PI * 2 * (2 / 3) - Math.PI / 2)}" y1="${56 + r * Math.sin(Math.PI * 2 * (2 / 3) - Math.PI / 2) - 7 * Math.sin(Math.PI * 2 * (2 / 3) - Math.PI / 2)}" x2="${56 + (r + 7) * Math.cos(Math.PI * 2 * (2 / 3) - Math.PI / 2)}" y2="${56 + (r + 7) * Math.sin(Math.PI * 2 * (2 / 3) - Math.PI / 2)}" stroke="#1B2A22" stroke-width="2"/>
+    <text x="56" y="62" text-anchor="middle" font-size="20" font-weight="800" fill="#1B2A22">${pct == null ? "-" : Math.round(pct) + "%"}</text></svg>`;
+}
+
+async function abrirPremiacao() {
+  const gest = !modoVend;
+  $("pmConsWrap").classList.toggle("oculto", !gest);
+  if (gest && !pm.pronto) {
+    $("pmCons").innerHTML = PM_CONSULTORES.map(n => `<option>${esc(n)}</option>`).join("");
+    $("pmCons").addEventListener("change", carregarPremiacao);
+    pm.pronto = true;
+  }
+  carregarPremiacao();
+}
+async function carregarPremiacao() {
+  $("pmCorpo").innerHTML = '<div class="pm-vazio">Carregando...</div>';
+  try {
+    const q = !modoVend ? "&consultor=" + encodeURIComponent($("pmCons").value) : "";
+    const r = await fetch(`${URL_AGENDA}?recurso=premiacao&acao=meu${q}`, { headers: cabecalhosApi() });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || "Não foi possível carregar a premiação.");
+    pm.dados = d;
+    if (!pm.escolheu) { const a = d.trimestres.find(t => t.status === "andamento") || d.trimestres.find(t => t.status === "futuro") || d.trimestres[3]; pm.tri = a.t; }
+    desenharPremiacao();
+  } catch (e) { $("pmCorpo").innerHTML = `<div class="pm-aviso">${esc(e.message)}</div>`; }
+}
+
+function pmLinhas(lista, vazio) {
+  if (!lista || !lista.length) return `<div class="pm-vazio">${vazio}</div>`;
+  const ord = lista.slice().sort((a, b) => b.meta - a.meta);
+  const max = Math.max(...ord.map(x => Math.max(x.meta, x.valor || 0)), 1);
+  return ord.map(x => {
+    const sem = x.valor == null, pct = sem || !x.meta ? null : x.valor / x.meta * 100;
+    return `<div class="pm-lin"><div class="l1">${esc(x.nome)}<span>${x.semApp ? "sem revenda no app · meta " + pmR(x.meta) : sem ? "meta " + pmR(x.meta) : pmR(x.valor) + " de " + pmR(x.meta) + " · " + pmP(pct)}</span></div>
+      <div class="pm-bar"><i style="width:${sem ? 0 : x.valor / max * 100}%;background:${pmCor(pct)}"></i><u style="left:${x.meta / max * 100}%" title="Meta"></u></div></div>`;
+  }).join("");
+}
+
+function desenharPremiacao() {
+  const d = pm.dados, t = pm.tri, tri = d.trimestres.find(x => x.t === t);
+  const rot = { futuro: "ainda não começou", andamento: "em andamento", fechado: "encerrado" };
+  const maxTri = d.base * 2;
+  const topo = `<div class="pm-topo"><div class="pm-hero"><small>${esc(d.nome)} · vendedor de referência: ${esc(d.vendedor)}</small><b>${pmR(d.total)}</b><small>prêmio estimado no ano · teto de ${pmR(d.base * 8)}</small></div>
+    <div class="pm-tris">${d.trimestres.map(x => `<button type="button" class="pm-tri ${x.t === t ? "ativo" : ""}" data-t="${x.t}"><div class="t">${x.t}º trimestre</div><div class="v">${pmR(x.estimado)}</div><div class="s">${rot[x.status]}</div><i style="width:${Math.min(100, x.estimado / maxTri * 100)}%"></i></button>`).join("")}</div></div>`;
+  const grade = d.indicadores.map(i => {
+    const x = i.tri[t - 1], qual = i.id === "qualitativo";
+    const aguard = x.real == null;
+    const info = aguard ? (i.auto ? (x.status === "futuro" ? "Trimestre ainda não começou" : "Sem vendas apuradas") : (qual ? "Aguardando avaliação do gestor" : (d.demandaOk === false ? "Sem pedidos lançados" : "Sem vendas lançadas"))) : (x.pct >= 100 ? "Meta batida" : (x.pct >= 90 ? "Na faixa mínima: já paga" : `Faltam ${qual ? pmP(90 - x.pct) + " pontos" : pmR(x.meta * 0.9 - x.real)} para pagar`));
+    return `<div class="pm-ind"><h3>${esc(i.nome)}</h3><div class="pe">peso ${Math.round(i.peso * 100)}%${i.auto ? " · automático pelo Portal" : ""}</div>${pmAnel(aguard ? null : x.pct)}
+      <div class="mm"><span>Meta<br><b>${qual ? "100%" : pmR(x.meta)}</b></span><span style="text-align:right">Realizado<br><b>${aguard ? "-" : (qual ? pmP(x.real) : pmR(x.real))}</b></span></div>
+      <div class="rs">Paga <b>${pmR(x.premio)}</b> <span style="color:var(--mudo)">de ${pmR(i.valorBase)}</span></div><div class="fx">${esc(info)}${aguard ? "" : " · faixa " + Math.round(x.mult * 100) + "%"}</div></div>`;
+  }).join("");
+  const s = Math.floor((t - 1) / 2), segundo = t % 2 === 0, rotS = s === 0 ? "T1 + T2" : "T3 + T4";
+  const semLin = d.indicadores.map(i => { const x = i.sem[s]; return x.pct == null ? "" : `<div class="pm-lin"><div class="l1">${esc(i.nome)}<span>${pmP(x.pct)} acumulado${x.recuperou ? " · recuperou pelo semestre" : ""}</span></div></div>`; }).join("");
+  const txtSem = segundo ? `Neste trimestre vale o acumulado do semestre (${rotS}). O que faltou no primeiro trimestre pode ser compensado agora e o prêmio é recalculado pela soma.` : `Se a meta não for batida neste trimestre, ainda dá para recuperar no ${s === 0 ? "T2" : "T4"}: no fim do semestre vale a soma (${rotS}). ${s === 0 ? "O T3 começa um semestre novo." : ""}`;
+  const qualBox = !modoVend ? `<div class="pm-painel" style="margin-bottom:14px;"><h3>Critério qualitativo do T${t} (só gestor)</h3><div class="sub">É a única nota lançada à mão. Todo o resto vem das vendas e dos pedidos lançados.</div>
+    <label style="font-size:13px;">% de atingimento <input type="number" id="pmQual" min="0" max="150" step="1" style="width:90px;margin:0 8px;" value="${(() => { const x = d.indicadores.find(i => i.id === "qualitativo").tri[t - 1]; return x.real == null ? "" : x.real; })()}"></label><button type="button" id="pmQualSalvar">Salvar</button> <span id="pmQualMsg" style="font-size:12px;color:var(--suave);"></span></div>` : "";
+  const manual = `<details class="pm-painel pm-man"><summary>Manual: como funciona a premiação</summary>
+    <p><b>Quanto vale.</b> Apuração trimestral. Com 100% em tudo o consultor recebe <b>${pmR(d.base)}</b> por trimestre. O teto é ${pmR(d.base * 2)} (200%).</p>
+    <table><tr><th>Indicador</th><th>Como é medido</th><th>Peso</th><th>Em 100%</th></tr>
+    <tr><td>Venda do território</td><td>Vendas dos vendedores vinculados, +13% sobre 2026 (automático)</td><td>40%</td><td>${pmR(d.base * .4)}</td></tr>
+    <tr><td>Clientes Prime</td><td>Pedidos que o consultor lança no app para as revendas da carteira Prime (contabilizados automaticamente)</td><td>30%</td><td>${pmR(d.base * .3)}</td></tr>
+    <tr><td>Cesta de produtos</td><td>Pedidos lançados no app dos produtos da cesta técnica (volume total, contabilizado automaticamente)</td><td>20%</td><td>${pmR(d.base * .2)}</td></tr>
+    <tr><td>Qualitativo</td><td>Avaliação do gestor</td><td>10%</td><td>${pmR(d.base * .1)}</td></tr></table>
+    <p><b>Quanto cada faixa paga.</b></p>
+    <table><tr><th>Atingimento</th><th>Paga</th></tr><tr><td>Abaixo de 90%</td><td>0%</td></tr><tr><td>90%</td><td>50%</td></tr><tr><td>95%</td><td>75%</td></tr><tr><td>100%</td><td>100%</td></tr><tr><td>110%</td><td>120%</td></tr><tr><td>125%</td><td>150%</td></tr><tr><td>140%</td><td>180%</td></tr><tr><td>150% ou mais</td><td>200% (teto)</td></tr></table>
+    <p>Entre 90% e 100% cada ponto vale 5 pontos de pagamento; acima de 100%, cada ponto vale 2. Fração conta a faixa inteira logo abaixo.</p>
+    <p><b>Regra do semestre.</b> T1 e T2 formam o 1º semestre; T3 e T4, o 2º. Quando a meta de um trimestre não é batida, a soma dos dois trimestres do semestre é comparada com a soma das metas: se fechar em 100% ou mais, vale como meta batida. No T3 a contagem começa de novo e a recuperação só é possível no T4.</p>
+    <p>Os valores em reais são estimativas; vale o regulamento oficial.</p></details>`;
+  $("pmCorpo").innerHTML = `${d.aviso ? `<div class="pm-aviso">${esc(d.aviso)}</div>` : ""}${topo}
+    <div class="pm-painel" style="margin-bottom:14px;"><h3>${t}º trimestre de ${d.ano}</h3><div class="sub">${rot[tri.status]} · prêmio estimado ${pmR(tri.estimado)} de ${pmR(d.base)} em 100%</div></div>
+    <div class="pm-grade">${grade}</div>
+    <div class="pm-duas">
+      <div class="pm-painel"><h3>Clientes Prime por revenda</h3><div class="sub">Pedidos lançados no app para cada revenda Prime. Meta do trimestre dividida pelo peso da revenda na carteira. A linha preta é a meta.</div>${pmLinhas(d.porRevenda[t - 1], "Sem revendas cadastradas.")}</div>
+      <div class="pm-painel"><h3>Cesta de produtos em foco no T${t}</h3><div class="sub">Valor total dos pedidos lançados pelo consultor com os produtos da cesta (sem vínculo com revenda). A linha preta é a meta.</div>${pmLinhas(d.porProduto[t - 1], "Nenhum produto em foco neste trimestre.")}</div>
+    </div>
+    <div class="pm-painel pm-sem" style="margin-bottom:14px;"><h3>Regra do semestre (${rotS})</h3><div class="sub">${txtSem}</div>${semLin}</div>
+    ${qualBox}${manual}`;
+  document.querySelectorAll("#pmCorpo .pm-tri").forEach(b => b.addEventListener("click", () => { pm.tri = Number(b.dataset.t); pm.escolheu = true; desenharPremiacao(); }));
+  const qs = $("pmQualSalvar");
+  if (qs) qs.addEventListener("click", async () => {
+    const v = $("pmQual").value;
+    try {
+      const r = await fetch(`${URL_AGENDA}?recurso=premiacao&acao=lancar`, { method: "POST", headers: cabecalhosApi(), body: JSON.stringify({ consultor: $("pmCons").value, ano: d.ano, trimestre: t, indicador: "qualitativo", valor: v === "" ? null : Number(v) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || "Falha ao salvar.");
+      pm.escolheu = true; carregarPremiacao();
+    } catch (e) { $("pmQualMsg").textContent = e.message; }
+  });
+}
+
 function trocarAba(aba) {
   const d = aba === "despesas", m = aba === "metas", mp = aba === "mapa" && !modoVend, pt = aba === "portal" && !modoVend;
   const agb = aba === "agenda" && !modoVend;
+  const pr = aba === "premiacao" && (!modoVend || PM_LIBERADA);
+  $("premiacaoPainel").classList.toggle("oculto", !pr);
   $("agendaPainel").classList.toggle("oculto", !agb);
   $("portalPainel").classList.toggle("oculto", !pt);
   document.querySelectorAll("#abas button").forEach(b => b.classList.toggle("ativo", b.dataset.aba === aba));
   $("despesasPainel").classList.toggle("oculto", !d);
   $("metasPainel").classList.toggle("oculto", !m);
   $("mapaPainel").classList.toggle("oculto", !mp);
-  document.querySelector(".filtros").classList.toggle("oculto", d || m || mp || pt || agb);
-  $("conteudo").classList.toggle("oculto", d || m || mp || pt || agb);
-  $("btnImprimir").classList.toggle("oculto", d || m || mp || pt || agb);
+  document.querySelector(".filtros").classList.toggle("oculto", d || m || mp || pt || agb || pr);
+  $("conteudo").classList.toggle("oculto", d || m || mp || pt || agb || pr);
+  $("btnImprimir").classList.toggle("oculto", d || m || mp || pt || agb || pr);
   if (pt) abrirPortal();
   if (agb) abrirAgenda();
+  if (pr) abrirPremiacao();
   if (mp) abrirMapa();
   if (d) carregarDespesas();
   if (m) { if (!modoVend && !$("mtRep").dataset.tocado && filtro.promotor && !mt.rep) mt.rep = filtro.promotor; carregarMetas(); }
