@@ -158,6 +158,19 @@ async function montar(consultor, ano, supabase) {
   const obs = {};
   for (const x of (l.data || [])) if (realizados[x.indicador]) { realizados[x.indicador][x.trimestre - 1] = Number(x.valor); obs[x.indicador + x.trimestre] = x.obs || ""; }
   const calc = calcular(dados, realizados, ano, hoje);
+  // Para o simulador do painel (somente leitura): tabela de pagamento por ponto inteiro de atingimento (0 a 150), gerada
+  // por multiplicador(), e o prêmio efetivo de cada indicador em cada trimestre para cada atingimento simulado, gerado
+  // por calcular() (inclui a recuperação do semestre). O front só consulta; nenhuma regra é repetida nele.
+  const tabelaMult = Array.from({ length: 151 }, (_, p) => multiplicador(p));
+  const ids = INDICADORES.map(i => i.id);
+  const simulacao = [1, 2, 3, 4].map(t => Array.from({ length: 151 }, (_, p) => {
+    const rz = {}; ids.forEach(id => { rz[id] = realizados[id].slice(); });
+    rz.territorio[t - 1] = dados.territorio[t - 1] * p / 100;
+    rz.prime[t - 1] = dados.prime[t - 1] * p / 100;
+    rz.cesta[t - 1] = p; rz.qualitativo[t - 1] = p;
+    const c = calcular(dados, rz, ano, hoje).trimestres[t - 1].por;
+    return ids.map(id => Math.round(c.find(x => x.id === id).valor * 100) / 100);
+  }));
   const nn = x => String(x || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const casa = (a, b) => { const x = nn(a), y = nn(b); return x && y && (x.includes(y) || y.includes(x)); };
   const porRevenda = [1, 2, 3, 4].map(t => dados.clientes.map(c => {
@@ -171,7 +184,7 @@ async function montar(consultor, ano, supabase) {
     return { nome: f.nome, meta: f.tri[t - 1], valor: d ? (r ? r.valor : 0) : null, outroTri: f.focoTri.filter(x => x !== t) };
   }));
   const secundarios = [1, 2, 3, 4].map(t => (detalhe[t - 1] && detalhe[t - 1].sec) || (dados.secundarios[t - 1] || []).map(n => ({ nome: n, valor: null })));
-  return { consultor, nome: dados.nome, vendedor: dados.vendedor, ano, hoje, base: BASE_TRIMESTRE, vinculado: cods.length > 0, aviso, demandaOk, porRevenda, porProduto, secundarios, cestaModo: CESTA_MODO, obs, ...calc };
+  return { consultor, nome: dados.nome, vendedor: dados.vendedor, ano, hoje, base: BASE_TRIMESTRE, vinculado: cods.length > 0, aviso, demandaOk, porRevenda, porProduto, secundarios, cestaModo: CESTA_MODO, obs, tabelaMult, simulacaoIds: ids, simulacao, ...calc };
 }
 
 async function tratarPremiacao(req, res, { usuario, ehGestor, supabase }) {
