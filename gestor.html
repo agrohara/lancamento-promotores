@@ -595,6 +595,13 @@
   .pm-man table{border-collapse:collapse;font-size:13px;margin:6px 0;min-width:380px;}
   .pm-man td,.pm-man th{border-bottom:1px solid var(--borda);padding:5px 12px 5px 0;text-align:left;}
   .pm-aviso{background:var(--c-atencao-fundo);color:#7a3a05;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px;}
+  .pm-faixa{background:#fff;border:1px solid var(--borda);border-left:5px solid var(--marca);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14px;}
+  .pm-num{position:absolute;top:12px;left:12px;width:26px;height:26px;border-radius:50%;background:var(--marca);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}
+  .pm-ind{position:relative;padding-top:34px;} .pm-txt{font-size:12.5px;color:var(--suave);line-height:1.45;margin:6px 0;min-height:70px;text-align:left;}
+  .pm-tb{width:100%;border-collapse:collapse;font-size:13px;} .pm-tb th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--borda);}
+  .pm-tb td{padding:8px 6px;border-bottom:1px solid var(--borda);text-align:right;vertical-align:middle;} .pm-tb th:first-child,.pm-tb td.n{text-align:left;} .pm-tb td.n small{display:block;color:var(--mudo);font-size:11px;}
+  .pm-tb td.b{width:120px;} .pm-tb td.b .pm-bar{margin:0 0 2px;} .pm-tb td.b span{font-size:11px;font-weight:700;} .pm-tb tfoot td{font-weight:800;background:var(--acao-fundo);}
+  .pm-av{color:#b45309 !important;font-weight:600;} .pm-sec{margin-top:10px;font-size:12px;color:var(--suave);background:var(--neutro-fundo);border-radius:10px;padding:8px 10px;}
   @media (max-width:1000px){.pm-grade{grid-template-columns:1fr 1fr;}.pm-duas{grid-template-columns:1fr;}.pm-tris{grid-template-columns:1fr 1fr;}}
 
   /* ===== Mapa: percurso da semana (só gestor) ===== */
@@ -1689,15 +1696,54 @@ async function carregarPremiacao() {
   } catch (e) { $("pmCorpo").innerHTML = `<div class="pm-aviso">${esc(e.message)}</div>`; }
 }
 
-function pmLinhas(lista, vazio) {
+const pmN = v => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+function pmTabela(lista, un, vazio) {
   if (!lista || !lista.length) return `<div class="pm-vazio">${vazio}</div>`;
+  const fmt = v => un ? pmN(v) + " un" : pmR(v);
   const ord = lista.slice().sort((a, b) => b.meta - a.meta);
-  const max = Math.max(...ord.map(x => Math.max(x.meta, x.valor || 0)), 1);
-  return ord.map(x => {
-    const sem = x.valor == null, pct = sem || !x.meta ? null : x.valor / x.meta * 100;
-    return `<div class="pm-lin"><div class="l1">${esc(x.nome)}<span>${x.semApp ? "sem revenda no app · meta " + pmR(x.meta) : sem ? "meta " + pmR(x.meta) : pmR(x.valor) + " de " + pmR(x.meta) + " · " + pmP(pct)}</span></div>
-      <div class="pm-bar"><i style="width:${sem ? 0 : x.valor / max * 100}%;background:${pmCor(pct)}"></i><u style="left:${x.meta / max * 100}%" title="Meta"></u></div></div>`;
+  const lin = ord.map(x => {
+    const sem = x.valor == null, semMeta = !x.meta;
+    const pct = sem || semMeta ? null : x.valor / x.meta * 100;
+    const falta = sem || semMeta ? null : Math.max(0, x.meta - x.valor);
+    const largura = pct == null ? 0 : Math.min(100, pct);
+    const extra = x.semApp ? `<small class="pm-av">cadastrar esta revenda no app</small>` : (x.outroTri && x.outroTri.length ? `<small>também em foco no T${x.outroTri.join(", T")}</small>` : "");
+    return `<tr><td class="n">${esc(x.nome)}${extra}</td><td>${semMeta ? "-" : fmt(x.meta)}</td><td>${sem ? "-" : fmt(x.valor)}</td><td>${falta == null ? "-" : (falta > 0 ? fmt(falta) : "meta batida")}</td>
+      <td class="b"><div class="pm-bar"><i style="width:${largura}%;background:${pmCor(pct)}"></i></div><span style="color:${pmCor(pct)}">${pct == null ? (semMeta && !sem ? "sem meta" : "-") : Math.round(pct) + "%"}</span></td></tr>`;
   }).join("");
+  const tm = ord.reduce((s, x) => s + (x.meta || 0), 0), tv = ord.reduce((s, x) => s + (x.valor || 0), 0), algum = ord.some(x => x.valor != null);
+  return `<table class="pm-tb"><thead><tr><th>${un ? "Produto" : "Revenda"}</th><th>Meta</th><th>${un ? "Vendido" : "Lançado"}</th><th>Falta</th><th>Atingimento</th></tr></thead><tbody>${lin}</tbody>
+    <tfoot><tr><td>Total</td><td>${fmt(tm)}</td><td>${algum ? fmt(tv) : "-"}</td><td>${algum ? (tm > tv ? fmt(tm - tv) : "meta batida") : "-"}</td><td></td></tr></tfoot></table>`;
+}
+
+function pmMissao(d, t, i) {
+  const x = i.tri[t - 1], qual = i.id === "qualitativo", cesta = i.id === "cesta", aguard = x.real == null;
+  const rev = d.porRevenda[t - 1], prod = d.porProduto[t - 1];
+  let titulo, texto, meta, feito, falta;
+  if (i.id === "territorio") {
+    titulo = "Vendas do seu vendedor";
+    texto = `A regional de ${esc(d.vendedor)} precisa vender <b>${pmR(x.meta)}</b> neste trimestre. Vale automaticamente: você não lança nada.`;
+    meta = pmR(x.meta); feito = aguard ? "-" : pmR(x.real); falta = aguard ? null : Math.max(0, x.meta - x.real);
+    falta = falta == null ? "-" : (falta > 0 ? pmR(falta) : "meta batida");
+  } else if (i.id === "prime") {
+    const tm = rev.reduce((s, r) => s + r.meta, 0);
+    titulo = "Pedidos nas suas revendas Prime";
+    texto = `Lance os pedidos das <b>${rev.length} revendas</b> da sua carteira Prime. Cada pedido lançado entra na meta de <b>${pmR(tm)}</b>.`;
+    meta = pmR(x.meta); feito = aguard ? "-" : pmR(x.real); const f = aguard ? null : Math.max(0, x.meta - x.real); falta = f == null ? "-" : (f > 0 ? pmR(f) : "meta batida");
+  } else if (cesta) {
+    titulo = "Volume dos produtos em foco";
+    texto = `Venda os <b>${prod.length} produtos em foco</b> do trimestre, em unidades, para qualquer revenda. Cada produto tem a sua meta e o resultado é a média do atingimento deles.`;
+    const tm = prod.reduce((s, r) => s + (r.meta || 0), 0), tv = prod.reduce((s, r) => s + (r.valor || 0), 0);
+    meta = pmN(tm) + " un"; feito = prod.some(r => r.valor != null) ? pmN(tv) + " un" : "-"; falta = prod.some(r => r.valor != null) ? (tm > tv ? pmN(tm - tv) + " un" : "meta batida") : "-";
+  } else {
+    titulo = "Avaliação qualitativa";
+    texto = "Nota do gestor sobre a qualidade do seu trabalho no trimestre (registros, visitas, relatórios). Vale 100% quando a nota é 100.";
+    meta = "100%"; feito = aguard ? "-" : pmP(x.real); falta = aguard ? "Aguardando avaliação" : (x.real >= 100 ? "meta batida" : pmP(100 - x.real) + " pontos");
+  }
+  const estado = aguard ? (x.status === "futuro" ? "Trimestre ainda não começou" : "Ainda sem números") : (x.pct >= 100 ? "Meta batida: paga " + Math.round(x.mult * 100) + "% do valor" : (x.pct >= 90 ? "Faixa mínima atingida: paga " + Math.round(x.mult * 100) + "%" : "Abaixo de 90%: ainda não paga"));
+  return `<div class="pm-ind"><div class="pm-num">${i.id === "territorio" ? 1 : i.id === "prime" ? 2 : cesta ? 3 : 4}</div><h3>${titulo}</h3><div class="pe">${i.nome} · peso ${Math.round(i.peso * 100)}% do prêmio</div>
+    ${pmAnel(aguard ? null : x.pct)}<p class="pm-txt">${texto}</p>
+    <div class="mm"><span>Meta<br><b>${meta}</b></span><span>Já feito<br><b>${feito}</b></span><span>Falta<br><b>${falta}</b></span></div>
+    <div class="rs">Vale até <b>${pmR(i.valorBase * 2)}</b> · hoje paga <b>${pmR(x.premio)}</b></div><div class="fx">${estado}</div></div>`;
 }
 
 function desenharPremiacao() {
@@ -1706,37 +1752,32 @@ function desenharPremiacao() {
   const maxTri = d.base * 2;
   const topo = `<div class="pm-topo"><div class="pm-hero"><small>${esc(d.nome)} · vendedor de referência: ${esc(d.vendedor)}</small><b>${pmR(d.total)}</b><small>prêmio estimado no ano · teto de ${pmR(d.base * 8)}</small></div>
     <div class="pm-tris">${d.trimestres.map(x => `<button type="button" class="pm-tri ${x.t === t ? "ativo" : ""}" data-t="${x.t}"><div class="t">${x.t}º trimestre</div><div class="v">${pmR(x.estimado)}</div><div class="s">${rot[x.status]}</div><i style="width:${Math.min(100, x.estimado / maxTri * 100)}%"></i></button>`).join("")}</div></div>`;
-  const grade = d.indicadores.map(i => {
-    const x = i.tri[t - 1], qual = i.id === "qualitativo";
-    const aguard = x.real == null;
-    const info = aguard ? (i.auto ? (x.status === "futuro" ? "Trimestre ainda não começou" : "Sem vendas apuradas") : (qual ? "Aguardando avaliação do gestor" : (d.demandaOk === false ? "Sem pedidos lançados" : "Sem vendas lançadas"))) : (x.pct >= 100 ? "Meta batida" : (x.pct >= 90 ? "Na faixa mínima: já paga" : `Faltam ${qual ? pmP(90 - x.pct) + " pontos" : pmR(x.meta * 0.9 - x.real)} para pagar`));
-    return `<div class="pm-ind"><h3>${esc(i.nome)}</h3><div class="pe">peso ${Math.round(i.peso * 100)}%${i.auto ? " · automático pelo Portal" : ""}</div>${pmAnel(aguard ? null : x.pct)}
-      <div class="mm"><span>Meta<br><b>${qual ? "100%" : pmR(x.meta)}</b></span><span style="text-align:right">Realizado<br><b>${aguard ? "-" : (qual ? pmP(x.real) : pmR(x.real))}</b></span></div>
-      <div class="rs">Paga <b>${pmR(x.premio)}</b> <span style="color:var(--mudo)">de ${pmR(i.valorBase)}</span></div><div class="fx">${esc(info)}${aguard ? "" : " · faixa " + Math.round(x.mult * 100) + "%"}</div></div>`;
-  }).join("");
+  const grade = d.indicadores.map(i => pmMissao(d, t, i)).join("");
   const s = Math.floor((t - 1) / 2), segundo = t % 2 === 0, rotS = s === 0 ? "T1 + T2" : "T3 + T4";
   const semLin = d.indicadores.map(i => { const x = i.sem[s]; return x.pct == null ? "" : `<div class="pm-lin"><div class="l1">${esc(i.nome)}<span>${pmP(x.pct)} acumulado${x.recuperou ? " · recuperou pelo semestre" : ""}</span></div></div>`; }).join("");
   const txtSem = segundo ? `Neste trimestre vale o acumulado do semestre (${rotS}). O que faltou no primeiro trimestre pode ser compensado agora e o prêmio é recalculado pela soma.` : `Se a meta não for batida neste trimestre, ainda dá para recuperar no ${s === 0 ? "T2" : "T4"}: no fim do semestre vale a soma (${rotS}). ${s === 0 ? "O T3 começa um semestre novo." : ""}`;
+  const sec = (d.secundarios[t - 1] || []);
+  const secBox = sec.length ? `<div class="pm-sec"><b>Também vendem bem neste trimestre (não entram na meta):</b> ${sec.map(x => esc(x.nome) + (x.valor ? " (" + pmN(x.valor) + " un)" : "")).join(" · ")}</div>` : "";
   const qualBox = !modoVend ? `<div class="pm-painel" style="margin-bottom:14px;"><h3>Critério qualitativo do T${t} (só gestor)</h3><div class="sub">É a única nota lançada à mão. Todo o resto vem das vendas e dos pedidos lançados.</div>
     <label style="font-size:13px;">% de atingimento <input type="number" id="pmQual" min="0" max="150" step="1" style="width:90px;margin:0 8px;" value="${(() => { const x = d.indicadores.find(i => i.id === "qualitativo").tri[t - 1]; return x.real == null ? "" : x.real; })()}"></label><button type="button" id="pmQualSalvar">Salvar</button> <span id="pmQualMsg" style="font-size:12px;color:var(--suave);"></span></div>` : "";
   const manual = `<details class="pm-painel pm-man"><summary>Manual: como funciona a premiação</summary>
     <p><b>Quanto vale.</b> Apuração trimestral. Com 100% em tudo o consultor recebe <b>${pmR(d.base)}</b> por trimestre. O teto é ${pmR(d.base * 2)} (200%).</p>
     <table><tr><th>Indicador</th><th>Como é medido</th><th>Peso</th><th>Em 100%</th></tr>
-    <tr><td>Venda do território</td><td>Vendas dos vendedores vinculados, +13% sobre 2026 (automático)</td><td>40%</td><td>${pmR(d.base * .4)}</td></tr>
-    <tr><td>Clientes Prime</td><td>Pedidos que o consultor lança no app para as revendas da carteira Prime (contabilizados automaticamente)</td><td>30%</td><td>${pmR(d.base * .3)}</td></tr>
-    <tr><td>Cesta de produtos</td><td>Pedidos lançados no app dos produtos da cesta técnica (volume total, contabilizado automaticamente)</td><td>20%</td><td>${pmR(d.base * .2)}</td></tr>
-    <tr><td>Qualitativo</td><td>Avaliação do gestor</td><td>10%</td><td>${pmR(d.base * .1)}</td></tr></table>
+    <tr><td>1. Vendas do seu vendedor</td><td>Faturamento dos vendedores vinculados a você contra a meta do trimestre (+13% sobre 2026). Automático.</td><td>40%</td><td>${pmR(d.base * .4)}</td></tr>
+    <tr><td>2. Revendas Prime</td><td>Pedidos que você lança no app para as revendas da sua carteira Prime, em R$.</td><td>30%</td><td>${pmR(d.base * .3)}</td></tr>
+    <tr><td>3. Produtos em foco</td><td>Volume (unidades) lançado dos produtos em foco do trimestre. Cada produto tem sua meta; vale a média do atingimento deles (até 150% por produto).</td><td>20%</td><td>${pmR(d.base * .2)}</td></tr>
+    <tr><td>4. Qualitativo</td><td>Avaliação do gestor.</td><td>10%</td><td>${pmR(d.base * .1)}</td></tr></table>
     <p><b>Quanto cada faixa paga.</b></p>
     <table><tr><th>Atingimento</th><th>Paga</th></tr><tr><td>Abaixo de 90%</td><td>0%</td></tr><tr><td>90%</td><td>50%</td></tr><tr><td>95%</td><td>75%</td></tr><tr><td>100%</td><td>100%</td></tr><tr><td>110%</td><td>120%</td></tr><tr><td>125%</td><td>150%</td></tr><tr><td>140%</td><td>180%</td></tr><tr><td>150% ou mais</td><td>200% (teto)</td></tr></table>
     <p>Entre 90% e 100% cada ponto vale 5 pontos de pagamento; acima de 100%, cada ponto vale 2. Fração conta a faixa inteira logo abaixo.</p>
     <p><b>Regra do semestre.</b> T1 e T2 formam o 1º semestre; T3 e T4, o 2º. Quando a meta de um trimestre não é batida, a soma dos dois trimestres do semestre é comparada com a soma das metas: se fechar em 100% ou mais, vale como meta batida. No T3 a contagem começa de novo e a recuperação só é possível no T4.</p>
     <p>Os valores em reais são estimativas; vale o regulamento oficial.</p></details>`;
   $("pmCorpo").innerHTML = `${d.aviso ? `<div class="pm-aviso">${esc(d.aviso)}</div>` : ""}${topo}
-    <div class="pm-painel" style="margin-bottom:14px;"><h3>${t}º trimestre de ${d.ano}</h3><div class="sub">${rot[tri.status]} · prêmio estimado ${pmR(tri.estimado)} de ${pmR(d.base)} em 100%</div></div>
+    <div class="pm-faixa"><b>${t}º trimestre de ${d.ano}</b> · ${rot[tri.status]} · prêmio estimado <b>${pmR(tri.estimado)}</b> de ${pmR(d.base)} em 100%. Veja abaixo os 4 pontos que contam e o que falta em cada um.</div>
     <div class="pm-grade">${grade}</div>
     <div class="pm-duas">
-      <div class="pm-painel"><h3>Clientes Prime por revenda</h3><div class="sub">Pedidos lançados no app para cada revenda Prime. Meta do trimestre dividida pelo peso da revenda na carteira. A linha preta é a meta.</div>${pmLinhas(d.porRevenda[t - 1], "Sem revendas cadastradas.")}</div>
-      <div class="pm-painel"><h3>Cesta de produtos em foco no T${t}</h3><div class="sub">Valor total dos pedidos lançados pelo consultor com os produtos da cesta (sem vínculo com revenda). A linha preta é a meta.</div>${pmLinhas(d.porProduto[t - 1], "Nenhum produto em foco neste trimestre.")}</div>
+      <div class="pm-painel"><h3>2. Revendas Prime: pedido por revenda</h3><div class="sub">Lance os pedidos de cada revenda no app. A meta do trimestre é dividida pelo peso de cada revenda na sua carteira.</div>${pmTabela(d.porRevenda[t - 1], false, "Sem revendas cadastradas.")}</div>
+      <div class="pm-painel"><h3>3. Produtos em foco do ${t}º trimestre (em unidades)</h3><div class="sub">Vale qualquer pedido lançado com estes produtos, de qualquer revenda. Produto sem meta individual aparece como "sem meta".</div>${pmTabela(d.porProduto[t - 1], true, "Nenhum produto em foco neste trimestre.")}${secBox}</div>
     </div>
     <div class="pm-painel pm-sem" style="margin-bottom:14px;"><h3>Regra do semestre (${rotS})</h3><div class="sub">${txtSem}</div>${semLin}</div>
     ${qualBox}${manual}`;
